@@ -22,6 +22,9 @@
 
   /* ---------- Settings live in js/config.js ---------- */
   const DONATIONS = (window.REDLINE_CONFIG && window.REDLINE_CONFIG.donations) || {};
+  const ENERGY = (window.REDLINE_CONFIG && window.REDLINE_CONFIG.energy) || {};
+  const KWH = Number(ENERGY.pricePerKWh) > 0 ? Number(ENERGY.pricePerKWh) : 0.31;   // € per kWh, taxes included
+  const PLACE = String(ENERGY.place || "Seville").replace(/[<>&"]/g, "");
 
   /* ---------- Environment ---------- */
   const TICK = 700;          // ms between simulated readings
@@ -85,7 +88,8 @@
     fans: [2700, 2800], fanMax: 6000,
     battery: { temp: 31, charge: 80 },
     thermal: 35,                                                    // % of the way to throttling
-    appMem: 6.4
+    appMem: 6.4,
+    session: { sec: 5040, wh: 28.4 }                                // game running 1 h 24 m so far
   };
 
   function tick() {
@@ -118,6 +122,8 @@
     S.battery.temp = drift(S.battery.temp, .2, 29.5, 33);
     S.thermal = drift(S.thermal, 2, 25, 55);
     S.appMem = drift(S.appMem, .03, 6.1, 6.7);
+    S.session.sec += TICK / 1000;
+    S.session.wh += soc() * TICK / 3.6e6;                           // W × hours = Wh
   }
 
   function onePercentLow() {
@@ -126,6 +132,8 @@
   }
   const soc = () => S.gpu.w + S.cpu.w + S.ane;
   const clockText = () => new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const euros = (wh) => (wh / 1000) * KWH;                          // Wh → € at the local price
+  const hm = (s) => { const m = Math.floor(s / 60); return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} m`; };
 
   function values() {
     const avg = S.frames.reduce((a, s) => a + s.f, 0) / S.frames.length;
@@ -136,6 +144,8 @@
       cpuW: f1(S.cpu.w), cpuT: S.cpu.t, cpuL: S.cpu.l,
       superGhz: f1(S.cpu.superGhz), perfGhz: f1(S.cpu.perfGhz),
       ane: f1(S.ane), soc: f1(soc()),
+      costH: euros(soc()).toFixed(4), cost100: euros(soc() * 100).toFixed(2), kwh: KWH.toFixed(2),
+      sessionTime: hm(S.session.sec), sessionWh: f1(S.session.wh), sessionCost: euros(S.session.wh).toFixed(4),
       mem: Math.round((S.used / S.memTotal) * 100), used: f1(S.used), memTotal: S.memTotal, swap: S.swap.toFixed(2),
       pressure: Math.round(p), pressureState: p < 70 ? "Normal" : p < 85 ? "Warning" : "Critical",
       fans: S.fans.join(" · "), fan1: S.fans[0], fan2: S.fans[1],
@@ -149,8 +159,7 @@
   const barValues = () => ({
     gpu: S.gpu.l, cpu: S.cpu.l, mem: (S.used / S.memTotal) * 100,
     fan1: (S.fans[0] / S.fanMax) * 100, fan2: (S.fans[1] / S.fanMax) * 100,
-    disk: ((S.disk.total - S.disk.free) / S.disk.total) * 100,
-    charge: S.battery.charge
+    disk: ((S.disk.total - S.disk.free) / S.disk.total) * 100
   });
 
   /* =========================================================
@@ -199,6 +208,15 @@
     <div class="stack" data-stack="soc"><i></i><i></i><i></i></div>
     <div class="stack-legend"><span><i class="sw1"></i>CPU</span><span><i class="sw2"></i>GPU</span><span><i class="sw3"></i>Neural Engine</span></div>`;
 
+  // What the whole chip's draw costs at the local electricity price
+  const costBlock = (detailed) => detailed
+    ? `${head("ENERGY COST")}
+      <div class="r"><span class="k">Right now</span><span>${k("costH")}${u("€/h")}</span></div>
+      <div class="r"><span class="k">100 hours of play</span><span>${k("cost100")}${u("€")}</span></div>
+      <div class="r"><span class="k">This session <span class="m">${k("sessionTime")}</span></span><span>${k("sessionWh")}${u("Wh")} <span class="m">·</span> ${k("sessionCost")}${u("€")}</span></div>
+      <div class="r"><span class="k">Electricity</span><span>${k("kwh")}${u("€/kWh")} <span class="m">· ${PLACE}</span></span></div>`
+    : `<div class="r"><span class="k">Energy cost</span><span>${k("costH")}${u("€/h")} <span class="m">· ${k("kwh")} €/kWh</span></span></div>`;
+
   const memBlock = (detailed) => `${detailed ? head("MEMORY") : ""}
     <div class="r"><span class="k">Memory</span><span>${k("mem")}${u("%")}</span></div>${bar("mem")}
     <div class="r"><span class="k">Physical</span><span>${k("used")} <span class="m">/ ${k("memTotal")}</span>${u("GB")}</span></div>
@@ -214,7 +232,15 @@
     <div class="fan"><span class="fan-id">1</span>${bar("fan1")}<span>${k("fan1")}${u("rpm")}</span></div>
     <div class="fan"><span class="fan-id">2</span>${bar("fan2")}<span>${k("fan2")}${u("rpm")}</span></div>`;
 
-  const battery = () => `<span class="batt-row">${k("battT")}${u("°C")}<span class="batt" data-bar="charge"><i></i></span>${k("charge")}${u("%")}</span>`;
+  // Battery drawn like the one in the macOS menu bar: a soft outline, a slim
+  // rounded nub, and a solid level inset from the case on every side.
+  const BATT_FULL = 20.5;                                           // level width at 100%
+  const battLevel = () => (BATT_FULL * clamp(S.battery.charge, 0, 100) / 100).toFixed(2);
+  const battIcon = () => `<svg class="batt" viewBox="0 0 27 13" aria-hidden="true" focusable="false">` +
+    `<rect class="batt-case" x=".5" y=".5" width="23.5" height="12" rx="3.8"/>` +
+    `<path class="batt-nub" d="M25.5 4.6c.75.2 1.25.95 1.25 1.9s-.5 1.7-1.25 1.9z"/>` +
+    `<rect class="batt-lvl" data-batt x="2" y="2" width="${battLevel()}" height="9" rx="2.2"/></svg>`;
+  const battery = () => `<span class="batt-row">${k("battT")}${u("°C")}${battIcon()}${k("charge")}${u("%")}</span>`;
   const batteryBlock = (detailed) => detailed
     ? `${head("BATTERY")}
       <div class="r"><span class="k">Source</span><span>Adapter</span></div>
@@ -286,6 +312,7 @@
       ${sec("gpu", gpuBlock(false))}
       ${sec("cpu", cpuBlock(false))}
       ${sec("power", powerBlock(false))}
+      ${sec("cost", costBlock(false))}
       ${sec("mem", memBlock(false))}
       ${sec("fans", fansBlock(false))}
       ${sec("battery", batteryBlock(false))}
@@ -297,6 +324,7 @@
       ${sec("gpu", gpuBlock(true))}
       ${sec("cpu", cpuBlock(true))}
       ${sec("power", powerBlock(true))}
+      ${sec("cost", costBlock(true))}
       ${sec("thermal", thermalBlock())}
       ${sec("mem", memBlock(true))}
       ${sec("storage", storageBlock())}
@@ -315,6 +343,7 @@
       cores: $$("[data-cores]", hudRoot).map((n) => [[...n.children].map((c) => c.firstElementChild), n.dataset.cores]),
       stacks: $$("[data-stack]", hudRoot).map((n) => [...n.children]),
       needles: $$("[data-gauge] .needle", hudRoot),
+      batts: $$("[data-batt]", hudRoot),
       graphs: $$(".gwrap", hudRoot).map((w) => ({
         wrap: w, svg: w.firstElementChild, ln: w.querySelector(".ln"), dots: w.querySelector(".dots"),
         type: w.dataset.graph, w: 0, h: 0, anim: null, dotsHtml: ""
@@ -359,6 +388,10 @@
       const a = Math.PI - (S.thermal / 100) * Math.PI;
       const x2 = f1(48 + 26 * Math.cos(a)), y2 = f1(66 - 26 * Math.sin(a));
       b.needles.forEach((n) => { n.setAttribute("x2", x2); n.setAttribute("y2", y2); });
+    }
+    if (b.batts.length) {
+      const w = battLevel();                                        // width, so the rounded ends never stretch
+      b.batts.forEach((r) => { if (r.getAttribute("width") !== w) r.setAttribute("width", w); });
     }
     b.graphs.forEach(drawGraph);
   }
@@ -438,6 +471,7 @@
     gpu: ["GPU", ["W", "°C", "%", "GHz"], "Power, temperature and load, plus clock speed. The notch on the bar is the redline at 88%. Columns keep their place as numbers change."],
     cpu: ["CPU", ["W", "°C", "%", "GHz"], "Power, temperature and load, plus a live meter for every core. A core type's GHz is weighted by how busy its cores are."],
     power: ["Power", ["W"], "Neural Engine power, and the whole chip's draw split into CPU, GPU and Neural Engine."],
+    cost: ["Energy cost", ["€/h", "€/kWh"], `What the whole chip's draw costs you per hour, at ${PLACE}'s electricity price with taxes included (${KWH.toFixed(2)} €/kWh). It moves with the wattage above.`],
     thermal: ["Thermal headroom", ["%"], "How much room your Mac has before heat starts to slow it down, with macOS's thermal state."],
     mem: ["Memory", ["%", "GB"], "Memory in use, physical and swap, and memory pressure with a 30-second graph on a fixed 0–100 scale."],
     storage: ["Storage", ["GB", "MB/s"], "Your drive's free space, and live read and write speed."],
@@ -446,6 +480,10 @@
     sys: ["System", ["Hz"], "Game resolution, refresh rate, Game Mode, thermal state, macOS, chip and core counts. With no game drawing, resolution shows a dash."]
   };
   const DETAILED_TITLES = { gpu: "Graphics", cpu: "Processor" };
+  // Readings that show more in Detailed get their own explanation there
+  const DETAILED_READINGS = {
+    cost: ["Energy cost", ["€/h", "€", "Wh", "€/kWh"], `What the whole chip's draw costs you: per hour right now, for 100 hours of play at this rate, and the energy and money this session has used so far. Priced at ${PLACE}'s electricity rate with taxes included (${KWH.toFixed(2)} €/kWh).`]
+  };
   const MODES = {
     fps: {
       name: "FPS", tpl: () => tplPill(false), legend: ["target", "hitch"],
@@ -454,13 +492,13 @@
     },
     balanced: {
       name: "Balanced", tpl: tplBalanced, legend: ["target", "hitch", "redline", "core"],
-      blurb: "The essentials while you play: frames, the chip's power and heat, memory, fans and battery.",
-      list: ["fps", "gpu", "cpu", "power", "mem", "fans", "battery"]
+      blurb: "The essentials while you play: frames, the chip's power and heat, what it costs to run, memory, fans and battery.",
+      list: ["fps", "gpu", "cpu", "power", "cost", "mem", "fans", "battery"]
     },
     detailed: {
       name: "Detailed", tpl: tplDetailed, legend: ["target", "hitch", "redline", "core"],
       blurb: "Everything Redline can read, grouped like an instrument panel. For tuning settings and tracking down stutter.",
-      list: ["app", "fps", "gpu", "cpu", "power", "thermal", "mem", "storage", "fans", "battery", "sys"]
+      list: ["app", "fps", "gpu", "cpu", "power", "cost", "thermal", "mem", "storage", "fans", "battery", "sys"]
     }
   };
   const LEGEND = {
@@ -476,7 +514,7 @@
   let segPrev = null;
 
   const info = (id) => {
-    const [title, tags, text] = READINGS[id];
+    const [title, tags, text] = (mode === "detailed" && DETAILED_READINGS[id]) || READINGS[id];
     return [mode === "detailed" && DETAILED_TITLES[id] ? DETAILED_TITLES[id] : title, tags, text];
   };
 

@@ -41,5 +41,15 @@ window.REDLINE_CONFIG = {
     // Ko-fi: your Ko-fi name (ko-fi.com/<name>). Visitors choose the
     // amount on Ko-fi itself.
     kofi: ""
+  },
+
+  // Electricity price for the HUD's "Energy cost" reading (Balanced and
+  // Detailed modes): euros per kWh, taxes included.
+  // All of mainland Spain pays the same regulated price (PVPC), so Seville's
+  // price is the national one. December 2026 average: about 0.31 €/kWh
+  // with IVA (21%) and the electricity tax. Update it when prices move.
+  energy: {
+    pricePerKWh: 0.31,
+    place: "Seville"
   }
 };
