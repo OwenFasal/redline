@@ -97,4 +97,16 @@ Set `currency` in `js/config.js` (for example `"EUR"` or `"USD"`) to the currenc
 
 ## Hosting
 
-Any static host works: Netlify, Vercel, Cloudflare Pages or GitHub Pages. Upload this folder as it is.
+The site is live on GitHub Pages at **https://owenfasal.github.io/redline/**, published from the `main` branch of https://github.com/OwenFasal/redline.
+
+To publish a change, save your files, then in VS Code's terminal (inside this folder) run:
+
+```
+git add -A
+git commit -m "Describe your change"
+git push
+```
+
+GitHub rebuilds the site in about a minute.
+
+Stripe's payment links send donors back to `https://owenfasal.github.io/redline/?thanks=1#donate`, which shows the thank-you message. If the address ever changes (for example a custom domain), update the "After payment" redirect on each payment link in Stripe.
