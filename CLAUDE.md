@@ -39,9 +39,10 @@ so work on another machine (Owen's Mac) can pick up where it left off.
 ## The HUD spec (the app must match the website)
 The HUD designs live in `js/main.js`: the templates `tplPill`, `tplBalanced`, `tplDetailed` and the `READINGS` map. Treat them as the app's spec.
 
-- **FPS mode**: one capsule with the logo glyph, fps, 1% low, frame time, a sparkline and the hitch count.
+- **FPS mode**: one capsule with the logo glyph, fps, CPU use %, GPU use % and the hitch count.
 - **Balanced**:
   - **FPS**: avg, 1% low, frame time, hitches, and a 60-second graph with a dashed line at the refresh target.
+    Shown at all times: it's the frame rate of the screen, so it reads in a game and on the desktop alike.
   - **GPU**: W, °C, % and GHz.
   - **CPU**: W, °C, % and a live meter for every core (Super and Performance cores).
   - **Power**: the Neural Engine, the whole chip, and a bar splitting the chip into CPU, GPU and Neural Engine.
@@ -58,6 +59,8 @@ The HUD designs live in `js/main.js`: the templates `tplPill`, `tplBalanced`, `t
 - **Details that matter**:
   - Load bars have a "redline" notch at 88%.
   - A hitch is a frame that takes more than twice the target frame time.
+  - The app updates 4 times a second and glides to each value in 0.08 s. It counts every frame drawn on
+    screen, so it leaves its own glides out of the count (see the app's CLAUDE.md).
   - Columns keep their place as numbers change (tabular numbers).
 - **Energy cost** = whole-chip watts ÷ 1000 × price per kWh. The price is 0.31 €/kWh: the PVPC average for December 2026, taxes included, the same across mainland Spain. In the app this should be a user setting.
 

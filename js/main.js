@@ -173,7 +173,7 @@
   const head = (t) => `<div class="h">${t}</div>`;
   const graph = (type) =>
     `<div class="gwrap" data-graph="${type}"><svg aria-hidden="true" focusable="false">` +
-    `<polyline class="ln" fill="none" stroke="#fafafa" stroke-width="1.2" stroke-linejoin="round"/><g class="dots"></g></svg></div>`;
+    `<polyline class="ln" fill="none" stroke="#fafafa" stroke-width="1.2" stroke-linejoin="round"/></svg></div>`;
   const glyph = (w) => `<svg viewBox="14 32 68 34" style="width:${w}px;height:${w / 2}px" aria-hidden="true"><path d="M14 66 A34 34 0 0 1 82 66 Z" fill="#fafafa"/><line x1="48" y1="66" x2="74" y2="42" stroke="#0b0b0c" stroke-width="5" stroke-linecap="round"/></svg>`;
 
   // FPS graph with a scale: 120 (refresh target), 60 (half) and a time axis
@@ -278,9 +278,8 @@
       ${glyph(22)}
       <span class="pp" data-sec="rate"><span class="big">${k("fps")}</span><span class="k">fps</span></span>
       <span class="div"></span>
-      <span class="pp" data-sec="low"><span class="k">1%</span>${k("low")}</span>
-      ${compact ? "" : `<span class="pp" data-sec="ms">${k("frame")}<span class="k">ms</span></span>`}
-      <span class="pp" data-sec="graph">${graph("spark")}</span>
+      <span class="pp" data-sec="cpuUse"><span class="k">CPU</span><span>${k("cpuL")}${u("%")}</span></span>
+      <span class="pp" data-sec="gpuUse"><span class="k">GPU</span><span>${k("gpuL")}${u("%")}</span></span>
       ${compact ? "" : `<span class="pp" data-sec="hitch"><span class="hitch-badge">${k("hitches")}</span></span>`}
     </div>`;
 
@@ -345,8 +344,8 @@
       needles: $$("[data-gauge] .needle", hudRoot),
       batts: $$("[data-batt]", hudRoot),
       graphs: $$(".gwrap", hudRoot).map((w) => ({
-        wrap: w, svg: w.firstElementChild, ln: w.querySelector(".ln"), dots: w.querySelector(".dots"),
-        type: w.dataset.graph, w: 0, h: 0, anim: null, dotsHtml: ""
+        wrap: w, svg: w.firstElementChild, ln: w.querySelector(".ln"),
+        type: w.dataset.graph, w: 0, h: 0, anim: null
       }))
     };
     measureGraphs(b);
@@ -400,17 +399,13 @@
      The SVG is one step wider than its window. After each reading we
      redraw it and slide it left by exactly one step over the next
      0.7 s. When the next reading arrives the slide resets and the data
-     shifts by one point, so the motion is seamless. Deeper hitches get
-     bigger dots. */
+     shifts by one point, so the motion is seamless. */
   function drawGraph(g) {
     if (!g.w || !g.h) return;
-    let data, val, y, rBase = 2.4;
+    let data, val, y;
     if (g.type === "fps") {
       data = S.frames; val = (d) => d.f;
       y = (f) => (g.h - 4) - (clamp(f, 0, TARGET) / TARGET) * (g.h - 12);
-    } else if (g.type === "spark") {
-      data = S.frames.slice(-17); val = (d) => d.f; rBase = 1.8;
-      y = (f) => clamp(4 + ((TARGET - f) / TARGET) * 28, 3, g.h - 3);
     } else {
       data = S.memHist; val = (d) => d;
       y = (m) => g.h - 2 - (m / 100) * (g.h - 4);
@@ -421,14 +416,6 @@
     g.svg.setAttribute("height", g.h);
     g.svg.setAttribute("viewBox", `0 0 ${f1(width)} ${g.h}`);
     g.ln.setAttribute("points", data.map((d, i) => `${f1(i * step)},${f1(y(val(d)))}`).join(" "));
-    if (g.type !== "mem") {
-      const html = data.map((d, i) => {
-        if (!d.h) return "";
-        const r = rBase + clamp((TARGET - d.f) / TARGET, 0, 1) * 2.4;
-        return `<circle cx="${f1(i * step)}" cy="${f1(y(d.f))}" r="${f1(r)}" fill="#0b0b0c" stroke="#fafafa" stroke-width="1.2"/>`;
-      }).join("");
-      if (html !== g.dotsHtml) { g.dots.innerHTML = html; g.dotsHtml = html; }
-    }
     if (g.anim) g.anim.cancel();
     if (reduce) {
       g.svg.style.transform = `translate3d(${-step.toFixed(2)}px, 0, 0)`;
@@ -461,12 +448,11 @@
      ========================================================= */
   // id: [title, units shown, what it means]
   const READINGS = {
-    rate: ["Frame rate", ["fps"], "Frames drawn per second right now. Hidden until a game starts drawing frames."],
-    low: ["1% low", ["fps"], "The frame rate of your slowest 1% of frames over the last 60 seconds. This is the stutter you actually feel."],
-    ms: ["Frame time", ["ms"], "How long the latest frame took to draw. At 120 Hz the target is 8.3 ms."],
-    graph: ["History", [], "The last few seconds at a glance. The dashed line is your refresh target, and every dip is a hitch."],
+    rate: ["Frame rate", ["fps"], "Frames your Mac draws to the screen each second, shown at all times. In a game, that's the game's frame rate, up to your display's refresh rate."],
+    cpuUse: ["CPU use", ["%"], "How busy the processor is right now, across all its cores."],
+    gpuUse: ["GPU use", ["%"], "How busy the graphics chip is right now."],
     hitch: ["Hitches", [], "How many frames took more than twice as long as the target since the game started."],
-    fps: ["FPS", ["fps", "ms"], "Frame rate with its average, 1% low and frame time, over a 60-second history scaled to your display. The dashed line is the refresh target; every hollow dot is a hitch, bigger when it's worse."],
+    fps: ["FPS", ["fps", "ms"], "Frame rate with its average, 1% low (your slowest 1% of frames, the stutter you actually feel), frame time and hitches, over a 60-second history scaled to your display. The dashed line is the refresh target."],
     app: ["App", ["GB", "%"], "The app in front, its memory, and its own share of GPU and CPU."],
     gpu: ["GPU", ["W", "°C", "%", "GHz"], "Power, temperature and load, plus clock speed. The notch on the bar is the redline at 88%. Columns keep their place as numbers change."],
     cpu: ["CPU", ["W", "°C", "%", "GHz"], "Power, temperature and load, plus a live meter for every core. A core type's GHz is weighted by how busy its cores are."],
@@ -486,24 +472,23 @@
   };
   const MODES = {
     fps: {
-      name: "FPS", tpl: () => tplPill(false), legend: ["target", "hitch"],
+      name: "FPS", tpl: () => tplPill(false), legend: [],
       blurb: "One small capsule with the numbers that matter most while you play. Point at any part to see what it shows.",
-      list: ["rate", "low", "ms", "graph", "hitch"]
+      list: ["rate", "cpuUse", "gpuUse", "hitch"]
     },
     balanced: {
-      name: "Balanced", tpl: tplBalanced, legend: ["target", "hitch", "redline", "core"],
+      name: "Balanced", tpl: tplBalanced, legend: ["target", "redline", "core"],
       blurb: "The essentials while you play: frames, the chip's power and heat, what it costs to run, memory, fans and battery.",
       list: ["fps", "gpu", "cpu", "power", "cost", "mem", "fans", "battery"]
     },
     detailed: {
-      name: "Detailed", tpl: tplDetailed, legend: ["target", "hitch", "redline", "core"],
+      name: "Detailed", tpl: tplDetailed, legend: ["target", "redline", "core"],
       blurb: "Everything Redline can read, grouped like an instrument panel. For tuning settings and tracking down stutter.",
       list: ["app", "fps", "gpu", "cpu", "power", "cost", "thermal", "mem", "storage", "fans", "battery", "sys"]
     }
   };
   const LEGEND = {
     target: `<span><i class="lg lg-dash"></i>Refresh target</span>`,
-    hitch: `<span><i class="lg lg-dot"></i>Hitch</span>`,
     redline: `<span><i class="lg lg-notch"></i>Redline (88%)</span>`,
     core: `<span><i class="lg lg-core"></i>Core load</span>`
   };
@@ -561,11 +546,31 @@
     $$("li", el.readings).forEach((li) => li.classList.toggle("active", li.dataset.sec === id));
   }
 
+  /* FPS mode: the capsule is wider than the stage on smaller screens, so it shrinks to fit
+     (CSS zoom, callouts included; set on render and resize, never animated). Above phone size
+     it can also be shown larger: whichever size reads bigger once it fits wins. */
+  function fitPill(pill) {
+    const hud = el.modesHud;
+    const cs = getComputedStyle(el.modesStage);
+    const room = el.modesStage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 8;   // 8 px for a wider number
+    hud.style.setProperty("--pill-fit", "1");
+    const size = (large) => {
+      hud.classList.toggle("pill-large", large);
+      const scale = Math.min(1, room / pill.offsetWidth);
+      return { large, scale, text: scale * parseFloat(getComputedStyle(pill).fontSize) };
+    };
+    const sizes = matchMedia("(min-width: 621px)").matches ? [size(true), size(false)] : [size(false)];
+    const best = sizes.reduce((a, b) => (b.text > a.text ? b : a));
+    hud.classList.toggle("pill-large", best.large);
+    hud.style.setProperty("--pill-fit", best.scale.toFixed(3));
+  }
+
   /* FPS mode: label each part of the capsule with a callout line.
      Uses layout offsets (not transformed rects), measured once per render. */
   function placeCallouts() {
     const pill = $(".hud-pill", el.modesHud);
     if (!pill) return;
+    fitPill(pill);
     let box = $(".callouts", el.modesHud);
     if (!box) { box = document.createElement("div"); box.className = "callouts"; box.setAttribute("aria-hidden", "true"); el.modesHud.appendChild(box); }
     box.style.top = `${pill.offsetTop + pill.offsetHeight}px`;
