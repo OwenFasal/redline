@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="500" viewBox="0 0 1500 500">
+  <title>Redline banner</title>
+  <rect width="1500" height="500" fill="#0a0a0a"/>
+  <g transform="translate(110 130)">
+    <rect width="140" height="140" rx="32" fill="#0a0a0a" stroke="#2e2e2e" stroke-width="1.5"/>
+    <g transform="scale(1.4583)">
+      <path d="M14 66 A34 34 0 0 1 82 66 Z" fill="#fafafa"/>
+      <line x1="48" y1="66" x2="74" y2="42" stroke="#0a0a0a" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="48" cy="66" r="5" fill="#0a0a0a"/>
+    </g>
+  </g>
+  <text x="290" y="232" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-weight="200" font-size="96" letter-spacing="3" fill="#fafafa">Redline</text>
+  <text x="112" y="340" font-family="'Cormorant Garamond', Georgia, serif" font-style="italic" font-size="38" fill="#e8e8e8">Every frame, on the record.</text>
+  <text x="112" y="390" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="16" letter-spacing="6" fill="#8a8a8a">PERFORMANCE HUD FOR MAC</text>
+  <g transform="translate(1050 130)" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="18" fill="#bdbdbd">
+    <rect width="330" height="240" rx="16" fill="none" stroke="#3a3a3a" stroke-width="1"/>
+    <text x="24" y="52">FPS</text>
+    <text x="306" y="56" text-anchor="end" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-weight="200" font-size="42" fill="#fafafa">118</text>
+    <polyline points="24,108 56,106 88,109 120,104 152,107 184,105 202,78 214,107 246,105 278,109 306,104" fill="none" stroke="#fafafa" stroke-width="1.5"/>
+    <circle cx="202" cy="78" r="4.5" fill="#0a0a0a" stroke="#fafafa" stroke-width="1.5"/>
+    <text x="24" y="156">Frame</text><text x="306" y="156" text-anchor="end" fill="#fafafa">8.4 ms</text>
+    <text x="24" y="186">CPU</text><text x="306" y="186" text-anchor="end" fill="#fafafa">62°</text>
+    <text x="24" y="216">GPU</text><text x="306" y="216" text-anchor="end" fill="#fafafa">79°</text>
+  </g>
+</svg>

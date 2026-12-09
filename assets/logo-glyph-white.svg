@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="340" viewBox="14 32 68 34">
+  <title>Redline glyph, white, for dark backgrounds</title>
+  <mask id="cut">
+    <rect x="0" y="0" width="96" height="96" fill="#fff"/>
+    <line x1="48" y1="66" x2="74" y2="42" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="48" cy="66" r="5" fill="#000"/>
+  </mask>
+  <path d="M14 66 A34 34 0 0 1 82 66 Z" fill="#fafafa" mask="url(#cut)"/>
+</svg>

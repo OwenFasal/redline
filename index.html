@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Redline — The free performance HUD for Mac</title>
+  <meta name="description" content="Redline is a free performance HUD for Mac. It sits quietly over your game and shows frame rate, hitches, power and heat.">
+  <meta property="og:title" content="Redline — Every frame, on the record.">
+  <meta property="og:description" content="The free performance HUD for Mac gaming.">
+  <meta property="og:image" content="assets/banner.svg">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400&family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    // Hide reveal content only when JavaScript runs; show everything if the script fails to load.
+    document.documentElement.classList.add("js");
+    setTimeout(function () { if (!window.__redline) document.documentElement.classList.remove("js"); }, 2500);
+  </script>
+</head>
+<body>
+
+  <div class="progress" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ===== Navigation ===== -->
+  <header class="nav" id="nav">
+    <a href="#top" class="nav-brand" aria-label="Redline home">
+      <img src="assets/logo-icon.svg" alt="" width="34" height="34">
+      <span>Redline</span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#modes">Modes</a>
+      <a href="#features">Features</a>
+      <a href="#download">Download</a>
+      <a href="#faq">FAQ</a>
+      <span class="nav-ind" aria-hidden="true"></span>
+    </nav>
+    <div class="nav-actions">
+      <a href="#donate" class="nav-donate">Donate</a>
+      <a href="#download" class="btn btn-light btn-sm">Download</a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile menu -->
+  <div class="menu" id="menu" aria-hidden="true" inert>
+    <a href="#modes">Modes</a>
+    <a href="#features">Features</a>
+    <a href="#download">Download</a>
+    <a href="#faq">FAQ</a>
+    <a href="#maker">About</a>
+    <div class="menu-cta">
+      <a href="#download" class="btn btn-light">Download free</a>
+      <a href="#donate" class="btn btn-ghost">Donate</a>
+    </div>
+  </div>
+
+  <main id="top">
+
+    <!-- ===== Hero ===== -->
+    <section class="hero section-dark">
+      <div class="container hero-grid">
+        <div class="hero-copy" id="hero-copy">
+          <p class="eyebrow reveal" style="--d:0ms">Free performance HUD for Mac</p>
+          <h1 data-split>Every frame,<br><em>on the record.</em></h1>
+          <p class="lede reveal" style="--d:420ms">Redline sits quietly over your game and shows what your Mac is really doing: frame rate, hitches, power and heat, in one calm black-and-white overlay.</p>
+          <div class="cta-row reveal" style="--d:560ms">
+            <a href="#download" class="btn btn-light">Download free</a>
+            <a href="#modes" class="btn btn-ghost">See the modes</a>
+          </div>
+          <p class="fine reveal" style="--d:700ms">Free forever &middot; macOS 14 or later &middot; Apple silicon</p>
+        </div>
+
+        <div class="stage-wrap reveal" style="--d:250ms">
+          <div class="stage-scroll">
+          <div class="hero-stage" id="hero-stage" aria-label="Live preview of the Redline HUD over a game">
+            <span class="edge-light" aria-hidden="true"></span>
+            <span class="stage-glow" aria-hidden="true"></span>
+            <div class="scene" aria-hidden="true">
+              <div class="layer" data-depth="28"><div class="scene-sun"></div></div>
+              <div class="layer" data-depth="10"><div class="scene-ridge r1"></div></div>
+              <div class="layer" data-depth="18"><div class="scene-ridge r2"></div></div>
+              <div class="scene-grid"></div>
+            </div>
+            <div class="stage-pill"><div data-depth="-14" id="hero-pill"></div></div>
+            <div class="stage-hud"><div data-depth="-8" id="hero-hud"></div></div>
+          </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container spec-strip">
+        <div class="reveal" style="--d:0ms"><strong><span data-count="3">3</span></strong><span>HUD modes</span></div>
+        <div class="reveal" style="--d:90ms"><strong><span data-count="60">60</span> s</strong><span>frame history</span></div>
+        <div class="reveal" style="--d:180ms"><strong>0.5–2×</strong><span>scaling</span></div>
+        <div class="reveal" style="--d:270ms"><strong><span class="cur">$</span>0</strong><span>free, forever</span></div>
+      </div>
+    </section>
+
+    <!-- ===== Marquee ===== -->
+    <div class="marquee section-dark" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Frame rate</span><i></i><span>1% low</span><i></i><span>Hitches</span><i></i><span>Frame time</span><i></i><span>GPU</span><i></i><span>CPU</span><i></i><span>Thermal headroom</span><i></i><span>Memory</span><i></i><span>Fans</span><i></i><span>Power</span><i></i>
+        <span>Frame rate</span><i></i><span>1% low</span><i></i><span>Hitches</span><i></i><span>Frame time</span><i></i><span>GPU</span><i></i><span>CPU</span><i></i><span>Thermal headroom</span><i></i><span>Memory</span><i></i><span>Fans</span><i></i><span>Power</span><i></i>
+      </div>
+    </div>
+
+    <!-- ===== Modes ===== -->
+    <section class="modes section-light" id="modes">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow reveal">Modes</p>
+          <h2 data-split>Three modes. <em>One glance.</em></h2>
+          <p class="sub reveal" style="--d:200ms">Start with a single number, or see everything your Mac is doing. Point at any stat in the HUD to see what it does.</p>
+        </div>
+
+        <div class="segmented reveal" role="tablist" aria-label="HUD mode">
+          <span class="seg-ind" aria-hidden="true"></span>
+          <button role="tab" data-mode="fps" aria-selected="false">FPS</button>
+          <button role="tab" data-mode="balanced" aria-selected="true">Balanced</button>
+          <button role="tab" data-mode="detailed" aria-selected="false">Detailed</button>
+        </div>
+
+        <div class="modes-grid">
+          <div class="modes-stage reveal" id="modes-stage" data-spotlight>
+            <div class="menubar" id="menubar" aria-hidden="true">
+              <div class="mb-left"><b>Game</b><span>File</span><span>Edit</span><span>Window</span></div>
+              <div class="mb-right">
+                <span class="mb-pin"><svg viewBox="14 32 68 34" style="width:16px;height:8px"><path d="M14 66 A34 34 0 0 1 82 66 Z" fill="#fafafa"/><line x1="48" y1="66" x2="74" y2="42" stroke="#0b0b0c" stroke-width="6" stroke-linecap="round"/></svg><span data-k="fps"></span><i class="u">fps</i></span>
+                <span class="mb-pin">GPU <span data-k="gpuT"></span><i class="u">°C</i></span>
+                <span class="mb-pin"><span data-k="fan1"></span><i class="u">rpm</i></span>
+                <span class="mb-clock" data-k="clock"></span>
+              </div>
+            </div>
+            <div id="modes-hud"></div>
+            <div class="legend" id="legend" aria-hidden="true"></div>
+          </div>
+          <div class="modes-side" id="modes-side">
+            <div class="mode-head" id="mode-head" aria-live="polite"></div>
+            <ul class="readings" id="readings"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Features ===== -->
+    <section class="features section-dark" id="features">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow reveal">Features</p>
+          <h2 data-split>Precision, <em>without the noise.</em></h2>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature reveal" data-spotlight>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><polyline points="4,16 14,15 20,16 24,34 28,16 36,15 44,16"/><circle cx="24" cy="34" r="3.5"/></svg>
+            <h3>Hitch tracking</h3>
+            <p>Every stutter is marked on a 60-second timeline and counted, so you can tell a smooth session from a lucky screenshot.</p>
+          </article>
+          <article class="feature reveal" data-spotlight>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="28" width="6" height="14"/><rect x="16" y="22" width="6" height="20"/><rect x="26" y="16" width="6" height="26"/><rect x="36" y="8" width="6" height="34"/><line x1="4" y1="44" x2="44" y2="44"/></svg>
+            <h3>1% lows</h3>
+            <p>Average FPS hides the bad moments. Redline shows the 1% low next to it, because that's the number you actually feel.</p>
+          </article>
+          <article class="feature reveal" data-spotlight>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 36 A18 18 0 0 1 42 36"/><line x1="24" y1="36" x2="35" y2="25"/><line x1="37.5" y1="20.5" x2="41" y2="17"/></svg>
+            <h3>Thermal headroom</h3>
+            <p>See how much room your Mac has before heat starts to slow it down, before the frame rate tells you the hard way.</p>
+          </article>
+          <article class="feature reveal" data-spotlight>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="40" height="8" rx="2"/><line x1="30" y1="12" x2="40" y2="12"/><rect x="8" y="22" width="16" height="18" rx="2"/></svg>
+            <h3>Menu-bar pins</h3>
+            <p>Pin any reading to the menu bar and keep an eye on it while you work, without the overlay on screen.</p>
+          </article>
+          <article class="feature reveal" data-spotlight>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="18" width="14" height="14" rx="2"/><rect x="24" y="8" width="18" height="24" rx="2"/><line x1="6" y1="40" x2="42" y2="40"/></svg>
+            <h3>Scales with you</h3>
+            <p>One layout from 0.5× to 2×. Text, graphs and columns keep their proportions, from a laptop to a 6K display.</p>
+          </article>
+          <article class="feature reveal" data-spotlight>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 10 H18 M8 10 V20 M40 10 H30 M40 10 V20 M8 38 H18 M8 38 V28 M40 38 H30 M40 38 V28"/></svg>
+            <h3>Stays out of the way</h3>
+            <p>Clicks pass straight through, and the FPS reading tucks itself away until a game starts drawing frames.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Thermal spotlight ===== -->
+    <section class="spotlight section-dark">
+      <div class="container spotlight-grid">
+        <div class="gauge-wrap reveal">
+          <div class="gauge-box" id="gauge-box" role="img" aria-label="Thermal headroom gauge">
+            <svg viewBox="0 8 200 102" aria-hidden="true">
+              <path d="M10 100 A90 90 0 0 1 190 100 Z" fill="#fafafa"/>
+              <line x1="166.5" y1="33.5" x2="174.2" y2="25.8" stroke="#fafafa" stroke-width="5"/>
+            </svg>
+            <div class="g-needle" id="gauge-needle"></div>
+            <div class="g-hub"></div>
+          </div>
+          <div class="gauge-readout"><span id="gauge-value">100%</span> headroom left</div>
+        </div>
+        <div class="spotlight-copy">
+          <p class="eyebrow reveal">Thermal headroom</p>
+          <h2 data-split>Know before <em>it throttles.</em></h2>
+          <p class="sub reveal" style="--d:200ms">The needle from our logo, put to work. Redline reads your Mac's thermal state and shows how close you are to the line. The notch marks where performance starts to drop.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Download + donate ===== -->
+    <section class="download section-light" id="download">
+      <div class="container">
+        <div class="section-head center">
+          <p class="eyebrow reveal">Download</p>
+          <h2 data-split>Free. <em>For everyone.</em></h2>
+          <p class="sub reveal" style="--d:200ms">Every feature, no trial, no ads, no account. If Redline earns a spot on your screen, you can chip in to keep it going.</p>
+        </div>
+
+        <div class="dl-grid">
+          <div class="free-card reveal">
+            <div class="price-top">
+              <img src="assets/logo-icon.svg" alt="" width="56" height="56">
+              <div>
+                <h3>Redline</h3>
+                <p>Free download</p>
+              </div>
+            </div>
+            <div class="price"><span class="amount"><span class="cur">$</span>0</span><span class="once">forever</span></div>
+            <ul class="checks">
+              <li>All three HUD modes</li>
+              <li>Hitch tracking and 1% lows</li>
+              <li>Thermal headroom gauge</li>
+              <li>Menu-bar pins</li>
+              <li>Every future update</li>
+            </ul>
+            <!-- TODO: link this to your .dmg download -->
+            <a href="#" class="btn btn-dark btn-block" id="download-btn">Download for Mac</a>
+            <p class="card-fine">macOS 14 or later &middot; Apple silicon</p>
+          </div>
+
+          <div class="donate-card reveal" style="--d:120ms" id="donate" data-spotlight>
+            <svg class="donate-mark" viewBox="14 32 68 34" aria-hidden="true">
+              <path d="M14 66 A34 34 0 0 1 82 66 Z" fill="#fafafa"/>
+              <line class="donate-needle" x1="48" y1="66" x2="74" y2="42" stroke="#0a0a0a" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <p class="eyebrow">Support Redline</p>
+            <h3>Keep the needle moving.</h3>
+            <p class="donate-text">Redline is free and always will be. Donations pay for the time to build new features and test on new Macs.</p>
+
+            <div class="chips" role="radiogroup" aria-label="Donation amount">
+              <button class="chip" role="radio" aria-checked="false" data-amount="3">$3</button>
+              <button class="chip on" role="radio" aria-checked="true" data-amount="5">$5</button>
+              <button class="chip" role="radio" aria-checked="false" data-amount="10">$10</button>
+              <button class="chip" role="radio" aria-checked="false" data-amount="25">$25</button>
+              <label class="chip-other">
+                <span class="cur">$</span>
+                <input type="number" id="donate-other" min="1" max="10000" step="1" inputmode="numeric" placeholder="Other" aria-label="Other amount">
+              </label>
+            </div>
+            <button class="btn btn-light btn-block" id="donate-btn" type="button">Donate</button>
+            <p class="donate-msg" id="donate-msg" aria-live="polite">Optional. Donations don't unlock anything: everyone gets the full app.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section class="faq section-light" id="faq">
+      <div class="container narrow">
+        <div class="section-head center">
+          <p class="eyebrow reveal">FAQ</p>
+          <h2 data-split>Questions, <em>answered.</em></h2>
+        </div>
+        <div class="faq-list reveal">
+          <details>
+            <summary>Is it really free?</summary>
+            <div class="faq-body"><p>Yes. Every feature is free, with no trial, ads or account. If Redline is useful to you, you can donate to support it, but you never have to.</p></div>
+          </details>
+          <details>
+            <summary>Does it work over fullscreen games?</summary>
+            <div class="faq-body"><p>Yes. Redline floats above fullscreen apps and every Space. Some games change display scaling in exclusive fullscreen, and since the HUD follows macOS scaling, it can get bigger or smaller with them. You can set the scale from 0.5× to 2×.</p></div>
+          </details>
+          <details>
+            <summary>Will it slow my game down?</summary>
+            <div class="faq-body"><p>Redline is built to stay light. It samples a few times a second and draws a small, simple overlay.</p></div>
+          </details>
+          <details>
+            <summary>Which Macs are supported?</summary>
+            <div class="faq-body"><p>Macs with Apple silicon running macOS 14 or later. Some readings, like individual fans, depend on what your Mac has.</p></div>
+          </details>
+          <details>
+            <summary>Why isn't it on the Mac App Store?</summary>
+            <div class="faq-body"><p>Reading power, temperature and fan sensors needs access that App Store apps aren't allowed. You download Redline straight from this site.</p></div>
+          </details>
+          <details>
+            <summary>Where does my donation go?</summary>
+            <div class="faq-body"><p>Into keeping Redline going: time to build new features, test on new Macs and keep it free for everyone.</p></div>
+          </details>
+          <details>
+            <summary>Is donating safe?</summary>
+            <div class="faq-body"><p>Yes. The Donate button opens our payment provider's own secure checkout page. Your card or account details go straight to them and never touch this site.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Final CTA ===== -->
+    <section class="final section-dark">
+      <div class="container final-inner">
+        <img class="reveal" src="assets/logo-glyph-white.svg" alt="" width="120" height="60">
+        <h2 data-split>Put your Mac <em>on the record.</em></h2>
+        <div class="cta-row reveal" style="--d:300ms">
+          <a href="#download" class="btn btn-light">Download free</a>
+          <a href="#donate" class="btn btn-ghost">Donate</a>
+        </div>
+      </div>
+    </section>
+    <!-- ===== Made by ===== -->
+    <section class="maker section-dark" id="maker">
+      <div class="container maker-grid">
+        <figure class="maker-photo reveal">
+          <img src="assets/owen-fasal.webp" alt="Owen Fasal" width="672" height="841" loading="lazy" decoding="async">
+          <span class="photo-cover" aria-hidden="true"></span>
+        </figure>
+        <div class="maker-copy">
+          <p class="eyebrow reveal">Made by</p>
+          <h2 data-split>Owen Fasal, <em>from Spain.</em></h2>
+          <p class="sub reveal" style="--d:200ms">Redline is designed and built by Owen Fasal, an independent maker from Spain. Questions, ideas or found a bug? Get in touch.</p>
+          <dl class="maker-facts reveal" style="--d:300ms">
+            <div><dt>Based in</dt><dd>Spain</dd></div>
+            <div><dt>Email</dt><dd><a href="mailto:owiowi332000@gmail.com">owiowi332000@gmail.com</a></dd></div>
+          </dl>
+          <div class="cta-row reveal" style="--d:400ms">
+            <a href="mailto:owiowi332000@gmail.com" class="btn btn-light">Email Owen</a>
+            <a href="#donate" class="btn btn-ghost">Support the project</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="footer section-dark">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <img src="assets/logo-icon.svg" alt="" width="28" height="28">
+        <span>Redline</span>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="#modes">Modes</a>
+        <a href="#features">Features</a>
+        <a href="#download">Download</a>
+        <a href="#donate">Donate</a>
+        <a href="#faq">FAQ</a>
+        <!-- TODO: add your contact, privacy and terms pages -->
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+      </nav>
+      <p class="footer-copy">&copy; <span id="year">2026</span> Redline &middot; Designed and built by <a href="#maker">Owen Fasal</a> in Spain. Mac and macOS are trademarks of Apple Inc.</p>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

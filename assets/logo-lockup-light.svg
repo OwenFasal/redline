@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="288" viewBox="0 0 360 96">
+  <title>Redline logo, horizontal, for light backgrounds</title>
+  <rect width="96" height="96" rx="22" fill="#0a0a0a"/>
+  <path d="M14 66 A34 34 0 0 1 82 66 Z" fill="#fafafa"/>
+  <line x1="48" y1="66" x2="74" y2="42" stroke="#0a0a0a" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="48" cy="66" r="5" fill="#0a0a0a"/>
+  <text x="118" y="63" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-weight="200" font-size="46" letter-spacing="2" fill="#0a0a0a">Redline</text>
+</svg>
