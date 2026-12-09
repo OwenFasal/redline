@@ -79,17 +79,21 @@ Built with Swift, SwiftUI and Xcode. Distributed as a direct download, not throu
 - Apple's SF Symbols, such as the battery symbol, may be used inside the app itself.
 
 ## Releasing the app
-1. Join the Apple Developer Program (about 99 € a year).
-2. Sign the app with a Developer ID and have Apple notarize it.
-3. Package it as a `.dmg` and upload it to GitHub Releases.
-4. Point `#download-btn` in `index.html` at the file. Its `href` is `#` for now.
+- `#download-btn` links to `https://github.com/OwenFasal/redline/releases/latest/download/Redline.dmg`:
+  the newest GitHub Release of this repo, asset named exactly `Redline.dmg`.
+- The app repo's `Release/make-dmg.sh` builds the DMG (see the app's CLAUDE.md, "Releasing").
+- Until there's a Developer ID, the app is signed ad hoc: the first launch needs System Settings →
+  Privacy & Security → Open Anyway (the DMG window says so). To remove that step:
+  1. Join the Apple Developer Program (about 99 € a year). Owen signs up and pays.
+  2. Sign the app with the Developer ID and have Apple notarize it, then rebuild the DMG.
 
 ## Open tasks
 - [ ] **Stripe live links**: Owen is activating the Stripe account. When it's active:
   - Create five live Payment Links: 3, 5, 10 and 25 €, plus a "customers choose what to pay" link for 1–10,000 € with the button label "Donate".
   - Each one redirects after payment to `https://owenfasal.github.io/redline/?thanks=1#donate`.
   - Put them in `js/config.js` in place of the `test_` links.
-- [ ] **Download button**: link the `.dmg` once it exists.
+- [x] **Download button**: links the latest release's `Redline.dmg`.
+- [ ] **Developer ID**: sign and notarize, so the first launch needs no Open Anyway.
 - [ ] **Privacy and Terms pages**: the footer links are placeholders (`href="#"`).
 - [ ] **Electricity price**: update `energy.pricePerKWh` in `js/config.js` when prices move.
 
