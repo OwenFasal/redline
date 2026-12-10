@@ -82,6 +82,9 @@ Built with Swift, SwiftUI and Xcode. Distributed as a direct download, not throu
 - `#download-btn` links to `https://github.com/OwenFasal/redline/releases/latest/download/Redline.dmg`:
   the newest GitHub Release of this repo, asset named exactly `Redline.dmg`.
 - The app repo's `Release/make-dmg.sh` builds the DMG (see the app's CLAUDE.md, "Releasing").
+- Publishing a release also posts it to the Discord server's ⌈🚀⌋updates channel:
+  `.github/workflows/discord-release.yml`, using the repo secret `DISCORD_WEBHOOK_URL` (see the app's
+  CLAUDE.md, "Discord").
 - Until there's a Developer ID, the app is signed ad hoc: the first launch needs System Settings →
   Privacy & Security → Open Anyway (the DMG window says so). To remove that step:
   1. Join the Apple Developer Program (about 99 € a year). Owen signs up and pays.

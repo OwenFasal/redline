@@ -1,0 +1,62 @@
+# Posts every new Redline release to the Discord server's #updates channel.
+# Needs one repository secret: DISCORD_WEBHOOK_URL (the "Redline Updates" webhook's URL,
+# Discord → #updates → Edit Channel → Integrations → Webhooks → Copy Webhook URL).
+# Pre-releases and drafts are never posted. "Run workflow" posts a release again by its tag.
+name: Post releases to Discord
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag of the release to post (for example v1.3)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post to #updates
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ -z "${WEBHOOK}" ]; then
+            echo "::error::Add the DISCORD_WEBHOOK_URL repository secret first."
+            exit 1
+          fi
+          release=$(gh api "repos/${REPO}/releases/tags/${TAG}")
+          if [ "$(jq -r '.prerelease or .draft' <<<"${release}")" = "true" ]; then
+            echo "Not posted: ${TAG} is a pre-release or a draft."
+            exit 0
+          fi
+          version="${TAG#v}"
+          page=$(jq -r '.html_url' <<<"${release}")
+          # The points under "## What's new", the same ones the app's update window shows.
+          points=$(jq -r '.body // ""' <<<"${release}" | tr -d '\r' | awk '
+            /^## / { if (inside) exit; inside = (tolower($0) ~ /^## what/); next }
+            inside && /^[ \t]*[-*] / { sub(/^[ \t]*[-*] /, "• "); print }')
+          payload=$(jq -n \
+            --arg version "${version}" --arg page "${page}" --arg points "${points}" \
+            --arg download "https://github.com/${REPO}/releases/download/${TAG}/Redline.dmg" '
+            ($points | if . == "" then "" else "**What’s new**\n" + . + "\n\n" end) as $news
+            | ($news + "[Download Redline " + $version + "](" + $download + ")\n"
+               + "Already on Redline 1.2 or later? It offers the update by itself when it opens.") as $text
+            | {
+                username: "Redline Updates",
+                embeds: [{
+                  title: ("Redline " + $version + " is here"),
+                  url: $page,
+                  description: (if ($text | length) > 4000 then $text[0:3990] + "…" else $text end),
+                  color: 16448250
+                }]
+              }')
+          curl -fsS -X POST -H "Content-Type: application/json" -d "${payload}" "${WEBHOOK}" -o /dev/null
+          echo "Posted Redline ${version} to Discord."
