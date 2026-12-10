@@ -7,6 +7,9 @@ so work on another machine (Owen's Mac) can pick up where it left off.
 - A free performance HUD (an overlay) for Apple Silicon Macs, made by Owen Fasal in Spain.
 - The app is free. Visitors can make optional donations through Stripe.
 - **This repo is the website**, live at https://owenfasal.github.io/redline/ (GitHub Pages serves `main`).
+  It must stay public (Pages, the app's update feed and the download link need it), so nothing secret goes
+  in it. The app's code is the private repo `OwenFasal/redline-app`, cloned at `~/Documents/RedLine`; its
+  CLAUDE.md says how to set up a new Mac.
 - **The Mac app is a separate Xcode project**, planned at `~/Developer/redline-app`.
   When working there, read this file from `~/Developer/redline-website/CLAUDE.md`,
   or copy it into the app's folder.
