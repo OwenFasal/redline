@@ -1,5 +1,5 @@
-# Posts every new Redline release to the Discord server's #updates channel.
-# Needs one repository secret: DISCORD_WEBHOOK_URL (the "Redline Updates" webhook's URL,
+# Posts every new RedLine release to the Discord server's #updates channel.
+# Needs one repository secret: DISCORD_WEBHOOK_URL (the "RedLine Updates" webhook's URL,
 # Discord → #updates → Edit Channel → Integrations → Webhooks → Copy Webhook URL).
 # Pre-releases and drafts are never posted. "Run workflow" posts a release again by its tag.
 name: Post releases to Discord
@@ -47,16 +47,16 @@ jobs:
             --arg version "${version}" --arg page "${page}" --arg points "${points}" \
             --arg download "https://github.com/${REPO}/releases/download/${TAG}/Redline.dmg" '
             ($points | if . == "" then "" else "**What’s new**\n" + . + "\n\n" end) as $news
-            | ($news + "[Download Redline " + $version + "](" + $download + ")\n"
-               + "Already on Redline 1.2 or later? It offers the update by itself when it opens.") as $text
+            | ($news + "[Download RedLine " + $version + "](" + $download + ")\n"
+               + "Already on RedLine 1.2 or later? It offers the update by itself when it opens.") as $text
             | {
-                username: "Redline Updates",
+                username: "RedLine Updates",
                 embeds: [{
-                  title: ("Redline " + $version + " is here"),
+                  title: ("RedLine " + $version + " is here"),
                   url: $page,
                   description: (if ($text | length) > 4000 then $text[0:3990] + "…" else $text end),
                   color: 16448250
                 }]
               }')
           curl -fsS -X POST -H "Content-Type: application/json" -d "${payload}" "${WEBHOOK}" -o /dev/null
-          echo "Posted Redline ${version} to Discord."
+          echo "Posted RedLine ${version} to Discord."
