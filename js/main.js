@@ -1,1102 +1,705 @@
 /* =========================================================
-   Redline — website script
+   RedLine website: shared script (site-home)
 
-   Performance rules:
-   - Nothing runs every frame unless something is actually moving.
-     Pointer effects start on movement and stop once they settle.
-   - The live HUD is drawn once per reading (every 0.7 s). Graphs are
-     then slid sideways by the GPU, and bars, core meters and needles
-     glide with CSS transitions on transform.
-   - Scroll work is batched to one requestAnimationFrame from passive
-     listeners. Where the browser supports scroll-driven CSS, the
-     progress bar and hero parallax run without any JavaScript.
-   - Element sizes are measured once and reused, never read inside
-     pointermove.
-   - Off-screen parts pause (IntersectionObserver), and so does
-     everything when the tab is hidden.
+   Loaded on every page after js/config.js (and js/hud.js on Home). It runs once, sets
+   window.__redline (the head script shows plain content if this never runs), and only
+   touches what the page has:
+   - every page: nav (hide on scroll, mobile menu, indicator), reveals, release facts from
+     config.js ([data-release], [data-release-href]), [data-copy], OS-aware download buttons,
+     the progress bar's fallback, the year, the ?thanks=1 toast
+   - Home: the hero's light and pointer depth, the HUD demo (hero, Modes with its menu-bar
+     menu, the gauge, the bento), donations
+   Pages use window.RedLineSite = { reveal, copy, release }.
+   Only transform and opacity animate; nothing runs while idle (off screen, a hidden tab,
+   or 60 s without input on Home).
    ========================================================= */
-
 (() => {
   "use strict";
   window.__redline = true;
 
-  /* ---------- Settings live in js/config.js ---------- */
-  const DONATIONS = (window.REDLINE_CONFIG && window.REDLINE_CONFIG.donations) || {};
-  const ENERGY = (window.REDLINE_CONFIG && window.REDLINE_CONFIG.energy) || {};
-  const KWH = Number(ENERGY.pricePerKWh) > 0 ? Number(ENERGY.pricePerKWh) : 0.31;   // € per kWh, taxes included
-  const PLACE = String(ENERGY.place || "Seville").replace(/[<>&"]/g, "");
-
-  /* ---------- Environment ---------- */
-  const TICK = 700;          // ms between simulated readings
-  const TARGET = 120;        // display refresh target (Hz)
-  const HISTORY = 60;        // samples in the FPS graph
-  const EASE = "cubic-bezier(.22, 1, .36, 1)";
-  const EASE_OUT = "cubic-bezier(.16, 1, .3, 1)";
-  const EASE_IN = "cubic-bezier(.4, 0, 1, 1)";
-
   const root = document.documentElement;
-  const mqReduce = matchMedia("(prefers-reduced-motion: reduce)");
-  let reduce = mqReduce.matches;
-  const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const conn = navigator.connection || {};
-  const lite = reduce || conn.saveData === true ||
-    (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4) ||
-    (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4);
-  const pointerFx = finePointer && !lite;          // mouse effects only where they're cheap and useful
-  const scrollTimeline = !!(window.CSS && CSS.supports("animation-timeline: scroll()"));
-  root.classList.toggle("lite", lite);
-  root.classList.toggle("motion", !reduce);
-  mqReduce.addEventListener?.("change", (e) => { reduce = e.matches; root.classList.toggle("motion", !reduce); });
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
+  const media = (q) => (window.matchMedia ? matchMedia(q) : { matches: false });
+  const onChange = (m, fn) => { if (m.addEventListener) m.addEventListener("change", fn); };
+  const reduceMQ = media("(prefers-reduced-motion: reduce)");
+  let reduce = reduceMQ.matches;
+  onChange(reduceMQ, (e) => { reduce = e.matches; });
+  const lite = () => root.classList.contains("lite");
+  const finePointer = media("(hover: hover) and (pointer: fine)").matches;
+  const EASE = "cubic-bezier(.22, 1, .36, 1)", EASE_OUT = "cubic-bezier(.16, 1, .3, 1)";   // the two easings (tokens.css)
+  const CONFIG = window.REDLINE_CONFIG || {};
+  const RELEASE = CONFIG.release || {};
+  const IO = "IntersectionObserver" in window;
+  const GLYPH = '<svg viewBox="14 32 68 34" aria-hidden="true"><path d="M14 66 A34 34 0 0 1 82 66 Z" fill="#fafafa"/><line x1="48" y1="66" x2="74" y2="42" stroke="#0b0b0c" stroke-width="5" stroke-linecap="round"/></svg>';
 
-  const $ = (s, r = document) => r.querySelector(s);
-  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const rand = (a, b) => a + Math.random() * (b - a);
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const drift = (v, s, a, b) => clamp(v + rand(-s, s), a, b);
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const f1 = (n) => n.toFixed(1);
-
-  /** Run fn at most once per animation frame, with the latest argument. */
-  const perFrame = (fn) => {
-    let queued = false, last;
-    return (arg) => {
-      last = arg;
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => { queued = false; fn(last); });
-    };
-  };
-
-  // Bumped on every scroll so cached rectangles know they're stale.
-  let scrollGen = 0;
-
-  /* =========================================================
-     1. Simulated readings (demo numbers, not real data)
-     ========================================================= */
-  const S = {
-    fps: 118,
-    frames: Array.from({ length: HISTORY }, () => ({ f: rand(116, 120), h: false })),
-    hitches: 2,
-    gpu: { w: 15.2, t: 61, l: 91, clock: 1.30 },
-    cpu: { w: 4.6, t: 60, l: 35, superGhz: 3.9, perfGhz: 2.8 },
-    superCores: [.95, .88, .6, .32, .15],
-    perfCores: [.5, .36, .26, .2, .15, .12, .12, .1, .1, .08],
-    ane: 0.0,
-    used: 16.5, memTotal: 24, swap: 0.82,
-    memHist: Array.from({ length: 31 }, () => rand(40, 55)),     // memory pressure, 0–100
-    disk: { free: 612, total: 1000, read: 12.4, write: 1.8 },
-    fans: [2700, 2800], fanMax: 6000,
-    battery: { temp: 31, charge: 80 },
-    thermal: 35,                                                    // % of the way to throttling
-    appMem: 6.4,
-    session: { sec: 5040, wh: 28.4 }                                // game running 1 h 24 m so far
-  };
-
-  function tick() {
-    const hitch = Math.random() < 0.035;
-    const f = hitch ? rand(58, 84) : rand(115.5, 120);
-    S.frames.push({ f, h: hitch });
-    S.frames.shift();
-    if (hitch) S.hitches++;
-    S.fps = Math.round(f);
-
-    S.gpu.l = Math.round(drift(S.gpu.l, 3, 80, 97));
-    S.gpu.w = drift(S.gpu.w, .6, 13, 18);
-    S.gpu.t = Math.round(drift(S.gpu.t, .6, 58, 68));
-    S.gpu.clock = drift(S.gpu.clock, .02, 1.18, 1.42);
-    S.cpu.l = Math.round(drift(S.cpu.l, 4, 22, 52));
-    S.cpu.w = drift(S.cpu.w, .4, 3.2, 6.8);
-    S.cpu.t = Math.round(drift(S.cpu.t, .6, 56, 66));
-    S.cpu.superGhz = drift(S.cpu.superGhz, .08, 3.4, 4.1);
-    S.cpu.perfGhz = drift(S.cpu.perfGhz, .06, 2.4, 3.0);
-    S.superCores = S.superCores.map((o, i) => clamp(drift(o, .22, .08, 1), i < 2 ? .55 : .08, 1));
-    S.perfCores = S.perfCores.map((o) => drift(o, .14, .04, .7));
-    S.ane = drift(S.ane, .05, 0, .35);
-    S.used = drift(S.used, .08, 15.8, 17.4);
-    S.swap = drift(S.swap, .01, .6, 1.0);
-    S.memHist.push(drift(S.memHist[S.memHist.length - 1], 3, 35, 65));
-    S.memHist.shift();
-    S.disk.read = drift(S.disk.read, 2, 2, 30);
-    S.disk.write = drift(S.disk.write, .5, .2, 6);
-    S.fans = S.fans.map((r) => Math.round(drift(r, 40, 2500, 3100) / 10) * 10);
-    S.battery.temp = drift(S.battery.temp, .2, 29.5, 33);
-    S.thermal = drift(S.thermal, 2, 25, 55);
-    S.appMem = drift(S.appMem, .03, 6.1, 6.7);
-    S.session.sec += TICK / 1000;
-    S.session.wh += soc() * TICK / 3.6e6;                           // W × hours = Wh
-  }
-
-  function onePercentLow() {
-    const sorted = S.frames.map((s) => s.f).sort((a, b) => a - b);
-    return Math.round(sorted[Math.floor(sorted.length * 0.01)]);
-  }
-  const soc = () => S.gpu.w + S.cpu.w + S.ane;
-  const clockText = () => new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  const euros = (wh) => (wh / 1000) * KWH;                          // Wh → € at the local price
-  const hm = (s) => { const m = Math.floor(s / 60); return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} m`; };
-
-  function values() {
-    const avg = S.frames.reduce((a, s) => a + s.f, 0) / S.frames.length;
-    const p = S.memHist[S.memHist.length - 1];
-    return {
-      fps: S.fps, avg: Math.round(avg), low: onePercentLow(), frame: f1(1000 / S.fps), hitches: S.hitches, target: TARGET,
-      gpuW: f1(S.gpu.w), gpuT: S.gpu.t, gpuL: S.gpu.l, gpuClock: S.gpu.clock.toFixed(2),
-      cpuW: f1(S.cpu.w), cpuT: S.cpu.t, cpuL: S.cpu.l,
-      superGhz: f1(S.cpu.superGhz), perfGhz: f1(S.cpu.perfGhz),
-      ane: f1(S.ane), soc: f1(soc()),
-      costH: euros(soc()).toFixed(4), cost100: euros(soc() * 100).toFixed(2), kwh: KWH.toFixed(2),
-      sessionTime: hm(S.session.sec), sessionWh: f1(S.session.wh), sessionCost: euros(S.session.wh).toFixed(4),
-      mem: Math.round((S.used / S.memTotal) * 100), used: f1(S.used), memTotal: S.memTotal, swap: S.swap.toFixed(2),
-      pressure: Math.round(p), pressureState: p < 70 ? "Normal" : p < 85 ? "Warning" : "Critical",
-      fans: S.fans.join(" · "), fan1: S.fans[0], fan2: S.fans[1],
-      battT: Math.round(S.battery.temp), charge: S.battery.charge,
-      thermalLeft: Math.round(100 - S.thermal), thermalState: S.thermal < 60 ? "Nominal" : S.thermal < 80 ? "Fair" : "Serious",
-      appGpu: Math.max(0, S.gpu.l - 3), appCpu: Math.round(S.cpu.l * .6), appMem: S.appMem.toFixed(2),
-      diskFree: S.disk.free, read: f1(S.disk.read), write: f1(S.disk.write),
-      clock: clockText()
-    };
-  }
-  const barValues = () => ({
-    gpu: S.gpu.l, cpu: S.cpu.l, mem: (S.used / S.memTotal) * 100,
-    fan1: (S.fans[0] / S.fanMax) * 100, fan2: (S.fans[1] / S.fanMax) * 100,
-    disk: ((S.disk.total - S.disk.free) / S.disk.total) * 100
-  });
-
-  /* =========================================================
-     2. HUD templates (structure only; values are filled in place)
-     ========================================================= */
-  const k = (key) => `<span data-k="${key}"></span>`;
-  const u = (unit) => `<i class="u">${unit}</i>`;
-  const bar = (key) => `<div class="bar" data-bar="${key}"><i></i><b></b></div>`;
-  const cores = (key, n) => `<span class="cores" data-cores="${key}">${"<i><b></b></i>".repeat(n)}</span>`;
-  const sec = (id, inner) => `<div class="sec" data-sec="${id}">${inner}</div>`;
-  const head = (t) => `<div class="h">${t}</div>`;
-  const graph = (type) =>
-    `<div class="gwrap" data-graph="${type}"><svg aria-hidden="true" focusable="false">` +
-    `<polyline class="ln" fill="none" stroke="#fafafa" stroke-width="1.2" stroke-linejoin="round"/></svg></div>`;
-  const glyph = (w) => `<svg viewBox="14 32 68 34" style="width:${w}px;height:${w / 2}px" aria-hidden="true"><path d="M14 66 A34 34 0 0 1 82 66 Z" fill="#fafafa"/><line x1="48" y1="66" x2="74" y2="42" stroke="#0b0b0c" stroke-width="5" stroke-linecap="round"/></svg>`;
-
-  // FPS graph with a scale: 120 (refresh target), 60 (half) and a time axis
-  const fpsGraph = () => `
-    <div class="graph">${graph("fps")}<span class="ax" style="top:2px">${TARGET}</span><span class="ax" style="top:22px">${TARGET / 2}</span></div>
-    <div class="axis-x"><span>60 s</span><span>30 s</span><span>now</span></div>`;
-
-  const fpsSection = (detailed) => sec("fps", `${detailed ? head("FRAMES") : ""}
-    <div class="r"><span class="k">FPS</span><span class="m">${k("target")} Hz target</span></div>
-    <div class="fps-head">
-      <span class="big">${k("fps")}</span>
-      <div class="stats">
-        <span><span class="k">avg</span> ${k("avg")}</span><span><span class="k">1% low</span> ${k("low")}</span>
-        <span><span class="k">frame</span> ${k("frame")}${u("ms")}</span><span><span class="k">hitches</span> ${k("hitches")}</span>
-      </div>
-    </div>
-    ${fpsGraph()}`);
-
-  const gpuRow = () => `<div class="g"><span>GPU</span><span>${k("gpuW")}${u("W")}</span><span>${k("gpuT")}${u("°C")}</span><span>${k("gpuL")}${u("%")}</span></div>${bar("gpu")}`;
-  const cpuRow = () => `<div class="g"><span>CPU</span><span>${k("cpuW")}${u("W")}</span><span>${k("cpuT")}${u("°C")}</span><span>${k("cpuL")}${u("%")}</span></div>${bar("cpu")}`;
-
-  const gpuBlock = (detailed) => `${detailed ? head("GRAPHICS") : ""}${gpuRow()}
-    <div class="r small"><span class="k">Clock</span><span>${k("gpuClock")}${u("GHz")}${detailed ? ` <span class="m">· 16 cores</span>` : ""}</span></div>`;
-
-  const cpuBlock = (detailed) => `${detailed ? head("PROCESSOR") : ""}${cpuRow()}
-    <div class="core-row"><span class="k">Super</span><span>${k("superGhz")}${u("GHz")}</span>${cores("super", 5)}</div>
-    <div class="core-row"><span class="k">Performance</span><span>${k("perfGhz")}${u("GHz")}</span>${cores("perf", 10)}</div>`;
-
-  const powerBlock = (detailed) => `${detailed ? head("POWER") : ""}
-    <div class="r"><span class="k">Neural Engine</span><span>${k("ane")}${u("W")}</span></div>
-    <div class="r"><span class="k">Whole chip</span><span>${k("soc")}${u("W")}</span></div>
-    <div class="stack" data-stack="soc"><i></i><i></i><i></i></div>
-    <div class="stack-legend"><span><i class="sw1"></i>CPU</span><span><i class="sw2"></i>GPU</span><span><i class="sw3"></i>Neural Engine</span></div>`;
-
-  // What the whole chip's draw costs at the local electricity price
-  const costBlock = (detailed) => detailed
-    ? `${head("ENERGY COST")}
-      <div class="r"><span class="k">Right now</span><span>${k("costH")}${u("€/h")}</span></div>
-      <div class="r"><span class="k">100 hours of play</span><span>${k("cost100")}${u("€")}</span></div>
-      <div class="r"><span class="k">This session <span class="m">${k("sessionTime")}</span></span><span>${k("sessionWh")}${u("Wh")} <span class="m">·</span> ${k("sessionCost")}${u("€")}</span></div>
-      <div class="r"><span class="k">Electricity</span><span>${k("kwh")}${u("€/kWh")} <span class="m">· ${PLACE}</span></span></div>`
-    : `<div class="r"><span class="k">Energy cost</span><span>${k("costH")}${u("€/h")} <span class="m">· ${k("kwh")} €/kWh</span></span></div>`;
-
-  const memBlock = (detailed) => `${detailed ? head("MEMORY") : ""}
-    <div class="r"><span class="k">Memory</span><span>${k("mem")}${u("%")}</span></div>${bar("mem")}
-    <div class="r"><span class="k">Physical</span><span>${k("used")} <span class="m">/ ${k("memTotal")}</span>${u("GB")}</span></div>
-    <div class="r"><span class="k">Swap</span><span>${k("swap")}${u("GB")}</span></div>
-    <div class="r"><span class="k">Pressure</span><span><span class="state">${k("pressureState")}</span> ${k("pressure")}${u("%")}</span></div>
-    ${graph("mem")}`;
-
-  const storageBlock = () => `${head("STORAGE")}
-    <div class="r"><span class="k">Macintosh HD</span><span>${k("diskFree")}${u("GB free")}</span></div>${bar("disk")}
-    <div class="io"><span><span class="k">Read</span> ${k("read")}${u("MB/s")}</span><span><span class="k">Write</span> ${k("write")}${u("MB/s")}</span></div>`;
-
-  const fansBlock = (detailed) => `${detailed ? head("FANS") : ""}
-    <div class="fan"><span class="fan-id">1</span>${bar("fan1")}<span>${k("fan1")}${u("rpm")}</span></div>
-    <div class="fan"><span class="fan-id">2</span>${bar("fan2")}<span>${k("fan2")}${u("rpm")}</span></div>`;
-
-  // Battery drawn like the one in the macOS menu bar: a soft outline, a slim
-  // rounded nub, and a solid level inset from the case on every side.
-  const BATT_FULL = 20.5;                                           // level width at 100%
-  const battLevel = () => (BATT_FULL * clamp(S.battery.charge, 0, 100) / 100).toFixed(2);
-  const battIcon = () => `<svg class="batt" viewBox="0 0 27 13" aria-hidden="true" focusable="false">` +
-    `<rect class="batt-case" x=".5" y=".5" width="23.5" height="12" rx="3.8"/>` +
-    `<path class="batt-nub" d="M25.5 4.6c.75.2 1.25.95 1.25 1.9s-.5 1.7-1.25 1.9z"/>` +
-    `<rect class="batt-lvl" data-batt x="2" y="2" width="${battLevel()}" height="9" rx="2.2"/></svg>`;
-  const battery = () => `<span class="batt-row">${k("battT")}${u("°C")}${battIcon()}${k("charge")}${u("%")}</span>`;
-  const batteryBlock = (detailed) => detailed
-    ? `${head("BATTERY")}
-      <div class="r"><span class="k">Source</span><span>Adapter</span></div>
-      <div class="r"><span class="k">Flow</span><span>0.0${u("W")} <span class="m">· held at 80%</span></span></div>
-      <div class="r"><span class="k">Charge</span>${battery()}</div>`
-    : `<div class="r"><span class="k">Source · Adapter</span>${battery()}</div>`;
-
-  const thermalBlock = () => `${head("THERMAL")}
-    <div class="thermal-row">
-      <svg data-gauge viewBox="14 32 68 34" style="width:64px;height:34px;flex:none" aria-hidden="true">
-        <path d="M14 66 A34 34 0 0 1 82 66 Z" fill="#fafafa"/>
-        <line class="needle" x1="48" y1="66" x2="48" y2="40" stroke="#0b0b0c" stroke-width="4" stroke-linecap="round"/>
-        <circle cx="48" cy="66" r="5" fill="#0b0b0c"/></svg>
-      <div><div class="k">Headroom</div><div class="th-val">${k("thermalLeft")}${u("%")} <span class="state">${k("thermalState")}</span></div></div>
-    </div>`;
-
-  const appBlock = () => `
-    <div class="r"><span><span class="app-name">Game</span> <span class="m">front app</span></span><span>${k("appMem")}${u("GB")}</span></div>
-    <div class="r"><span class="k">Its share</span><span>GPU ${k("appGpu")}${u("%")} <span class="m">·</span> CPU ${k("appCpu")}${u("%")}</span></div>`;
-
-  const sysBlock = () => `${head("SYSTEM")}
-    <div class="kv">
-      <span class="k">Resolution</span><span>2560 × 1440</span>
-      <span class="k">Refresh rate</span><span>10–120${u("Hz")}</span>
-      <span class="k">Game Mode</span><span>On</span>
-      <span class="k">Thermal</span><span>${k("thermalState")}</span>
-      <span class="k">macOS</span><span>27.2.1</span>
-      <span class="k">Chip</span><span>M5 Pro</span>
-      <span class="k">CPU cores</span><span>5 Super + 10 Perf.</span>
-      <span class="k">GPU cores</span><span>16</span>
-    </div>`;
-
-  // FPS mode: one capsule, every part can be pointed at
-  const tplPill = (compact) => `<div class="hud hud-pill${compact ? " compact" : ""}">
-      ${glyph(22)}
-      <span class="pp" data-sec="rate"><span class="big">${k("fps")}</span><span class="k">fps</span></span>
-      <span class="div"></span>
-      <span class="pp" data-sec="cpuUse"><span class="k">CPU</span><span>${k("cpuL")}${u("%")}</span></span>
-      <span class="pp" data-sec="gpuUse"><span class="k">GPU</span><span>${k("gpuL")}${u("%")}</span></span>
-      ${compact ? "" : `<span class="pp" data-sec="hitch"><span class="hitch-badge">${k("hitches")}</span></span>`}
-    </div>`;
-
-  // Hero: a compact Balanced view that fits the stage
-  const tplHero = () => `<div class="hud">
-      ${sec("fps", `
-        <div class="r"><span class="k">FPS</span><span class="m">${k("target")} Hz target</span></div>
-        <div class="fps-head">
-          <span class="big">${k("fps")}</span>
-          <div class="stats one">
-            <span><span class="k">1% low</span> ${k("low")}</span>
-            <span><span class="k">frame</span> ${k("frame")}${u("ms")}</span>
-            <span><span class="k">hitches</span> ${k("hitches")}</span>
-          </div>
-        </div>
-        ${fpsGraph()}`)}
-      ${sec("gpu", gpuRow())}
-      ${sec("cpu", `${cpuRow()}
-        <div class="core-row"><span class="k">Super</span><span></span>${cores("super", 5)}</div>
-        <div class="core-row"><span class="k">Performance</span><span></span>${cores("perf", 10)}</div>`)}
-      ${sec("mem", `<div class="r"><span class="k">Memory</span><span>${k("mem")}${u("%")}</span></div>${bar("mem")}
-        <div class="r"><span class="k">Swap <span class="v">${k("swap")}${u("GB")}</span></span><span class="k">Used <span class="v">${k("used")}${u("GB")}</span></span></div>`)}
-      ${sec("fans", `<div class="r"><span class="k">Fans</span><span>${k("fans")}${u("rpm")}</span></div>`)}
-      ${sec("battery", batteryBlock(false))}
-    </div>`;
-
-  const tplBalanced = () => `<div class="hud">
-      ${fpsSection(false)}
-      ${sec("gpu", gpuBlock(false))}
-      ${sec("cpu", cpuBlock(false))}
-      ${sec("power", powerBlock(false))}
-      ${sec("cost", costBlock(false))}
-      ${sec("mem", memBlock(false))}
-      ${sec("fans", fansBlock(false))}
-      ${sec("battery", batteryBlock(false))}
-    </div>`;
-
-  const tplDetailed = () => `<div class="hud">
-      ${sec("app", appBlock())}
-      ${fpsSection(true)}
-      ${sec("gpu", gpuBlock(true))}
-      ${sec("cpu", cpuBlock(true))}
-      ${sec("power", powerBlock(true))}
-      ${sec("cost", costBlock(true))}
-      ${sec("thermal", thermalBlock())}
-      ${sec("mem", memBlock(true))}
-      ${sec("storage", storageBlock())}
-      ${sec("fans", fansBlock(true))}
-      ${sec("battery", batteryBlock(true))}
-      ${sec("sys", sysBlock())}
-    </div>`;
-
-  /* ---------- Bindings: find every live node once per render ---------- */
-  const bindings = new WeakMap();
-
-  function bind(hudRoot) {
-    const b = {
-      keys: $$("[data-k]", hudRoot).map((n) => [n, n.dataset.k]),
-      bars: $$("[data-bar]", hudRoot).map((n) => [n.firstElementChild, n.dataset.bar]),
-      cores: $$("[data-cores]", hudRoot).map((n) => [[...n.children].map((c) => c.firstElementChild), n.dataset.cores]),
-      stacks: $$("[data-stack]", hudRoot).map((n) => [...n.children]),
-      needles: $$("[data-gauge] .needle", hudRoot),
-      batts: $$("[data-batt]", hudRoot),
-      graphs: $$(".gwrap", hudRoot).map((w) => ({
-        wrap: w, svg: w.firstElementChild, ln: w.querySelector(".ln"),
-        type: w.dataset.graph, w: 0, h: 0, anim: null
-      }))
-    };
-    measureGraphs(b);
-    bindings.set(hudRoot, b);
-    return b;
-  }
-  function measureGraphs(b) { b.graphs.forEach((g) => { g.w = g.wrap.clientWidth; g.h = g.wrap.clientHeight; }); }
-
-  // Values are worked out once per reading and shared by every HUD on the page
-  let cache = null;
-  const freshValues = () => { cache = { v: values(), bv: barValues() }; return cache; };
-
-  function update(hudRoot) {
-    const b = bindings.get(hudRoot);
-    if (!b) return;
-    const { v, bv } = cache || freshValues();
-    for (const [n, key] of b.keys) {
-      const t = String(v[key]);
-      if (n.textContent !== t) n.textContent = t;
+  /* ---------- A polite live region for "Copied" and the like ---------- */
+  let liveRegion = null;
+  function announce(text) {
+    if (!liveRegion) {
+      liveRegion = document.createElement("div");
+      liveRegion.className = "sr-only";
+      liveRegion.setAttribute("aria-live", "polite");
+      document.body.appendChild(liveRegion);
     }
-    for (const [fill, key] of b.bars) fill.style.transform = `scaleX(${(clamp(bv[key], 0, 100) / 100).toFixed(3)})`;
-    for (const [fills, key] of b.cores) {
-      const arr = key === "super" ? S.superCores : S.perfCores;
-      fills.forEach((c, i) => { c.style.transform = `scaleY(${arr[i].toFixed(3)})`; });
-    }
-    if (b.stacks.length) {
-      // CPU, GPU and Neural Engine shares of the whole chip, laid end to end
-      const total = soc() || 1;
-      const parts = [S.cpu.w / total, S.gpu.w / total, S.ane / total];
-      b.stacks.forEach((segs) => {
-        let start = 0;
-        segs.forEach((seg, i) => {
-          seg.style.transform = `translateX(${(start * 100).toFixed(2)}%) scaleX(${parts[i].toFixed(4)})`;
-          start += parts[i];
-        });
-      });
-    }
-    if (b.needles.length) {
-      const a = Math.PI - (S.thermal / 100) * Math.PI;
-      const x2 = f1(48 + 26 * Math.cos(a)), y2 = f1(66 - 26 * Math.sin(a));
-      b.needles.forEach((n) => { n.setAttribute("x2", x2); n.setAttribute("y2", y2); });
-    }
-    if (b.batts.length) {
-      const w = battLevel();                                        // width, so the rounded ends never stretch
-      b.batts.forEach((r) => { if (r.getAttribute("width") !== w) r.setAttribute("width", w); });
-    }
-    b.graphs.forEach(drawGraph);
-  }
-
-  /* ---------- Graphs: draw once per reading, then glide on the GPU ----------
-     The SVG is one step wider than its window. After each reading we
-     redraw it and slide it left by exactly one step over the next
-     0.7 s. When the next reading arrives the slide resets and the data
-     shifts by one point, so the motion is seamless. */
-  function drawGraph(g) {
-    if (!g.w || !g.h) return;
-    let data, val, y;
-    if (g.type === "fps") {
-      data = S.frames; val = (d) => d.f;
-      y = (f) => (g.h - 4) - (clamp(f, 0, TARGET) / TARGET) * (g.h - 12);
-    } else {
-      data = S.memHist; val = (d) => d;
-      y = (m) => g.h - 2 - (m / 100) * (g.h - 4);
-    }
-    const step = g.w / (data.length - 2);
-    const width = g.w + step;
-    g.svg.setAttribute("width", f1(width));
-    g.svg.setAttribute("height", g.h);
-    g.svg.setAttribute("viewBox", `0 0 ${f1(width)} ${g.h}`);
-    g.ln.setAttribute("points", data.map((d, i) => `${f1(i * step)},${f1(y(val(d)))}`).join(" "));
-    if (g.anim) g.anim.cancel();
-    if (reduce) {
-      g.svg.style.transform = `translate3d(${-step.toFixed(2)}px, 0, 0)`;
-    } else {
-      g.anim = g.svg.animate(
-        [{ transform: "translate3d(0, 0, 0)" }, { transform: `translate3d(${-step.toFixed(2)}px, 0, 0)` }],
-        { duration: TICK, easing: "linear", fill: "forwards" });   // constant speed is correct for a live graph
-    }
+    liveRegion.textContent = "";
+    setTimeout(() => { liveRegion.textContent = text; }, 60);
   }
 
   /* =========================================================
-     3. Elements
+     1. Release facts from config.js
+        data-release="mac.version"  2.0.0       mac.versionShort  2.0
+                     mac.date       11 December 2026 (from 2026-12-11)
+                     mac.size       3.6 MB (decimal, as Finder shows it)
+                     anything else  the value as written (mac.sha256, mac.requires, mac.build,
+                                    mac.tag, windows.label…)
+        data-release-href="mac.url" (mac.notes, mac.checksums, all): https values only.
+        The page's own text is the fallback; it's replaced only when the value differs.
      ========================================================= */
-  const el = {
-    nav: $("#nav"), navToggle: $("#nav-toggle"), menu: $("#menu"),
-    navLinks: $$(".nav-links a"), navInd: $(".nav-ind"),
-    progress: $(".progress"),
-    heroStage: $("#hero-stage"), stageScroll: $(".stage-scroll"), stageGlow: $(".stage-glow"),
-    heroHud: $("#hero-hud"), heroPill: $("#hero-pill"),
-    modesHud: $("#modes-hud"), modesStage: $("#modes-stage"), menubar: $("#menubar"), legend: $("#legend"),
-    side: $("#modes-side"), modeHead: $("#mode-head"), readings: $("#readings"),
-    tabs: $$(".segmented button"), segInd: $(".seg-ind"),
-    gaugeBox: $("#gauge-box"), needle: $("#gauge-needle"), gaugeValue: $("#gauge-value"),
-    marquee: $(".marquee"),
-    photo: $(".maker-photo img"), photoCover: $(".photo-cover")
-  };
-
-  /* =========================================================
-     4. Modes: switcher, explanations and two-way highlights
-     ========================================================= */
-  // id: [title, units shown, what it means]
-  const READINGS = {
-    rate: ["Frame rate", ["fps"], "Frames your Mac draws to the screen each second, shown at all times. In a game, that's the game's frame rate, up to your display's refresh rate."],
-    cpuUse: ["CPU use", ["%"], "How busy the processor is right now, across all its cores."],
-    gpuUse: ["GPU use", ["%"], "How busy the graphics chip is right now."],
-    hitch: ["Hitches", [], "How many frames took more than twice as long as the target since the game started."],
-    fps: ["FPS", ["fps", "ms"], "Frame rate with its average, 1% low (your slowest 1% of frames, the stutter you actually feel), frame time and hitches, over a 60-second history scaled to your display. The dashed line is the refresh target."],
-    app: ["App", ["GB", "%"], "The app in front, its memory, and its own share of GPU and CPU."],
-    gpu: ["GPU", ["W", "°C", "%", "GHz"], "Power, temperature and load, plus clock speed. The notch on the bar is the redline at 88%. Columns keep their place as numbers change."],
-    cpu: ["CPU", ["W", "°C", "%", "GHz"], "Power, temperature and load, plus a live meter for every core. A core type's GHz is weighted by how busy its cores are."],
-    power: ["Power", ["W"], "Neural Engine power, and the whole chip's draw split into CPU, GPU and Neural Engine."],
-    cost: ["Energy cost", ["€/h", "€/kWh"], `What the whole chip's draw costs you per hour, at ${PLACE}'s electricity price with taxes included (${KWH.toFixed(2)} €/kWh). It moves with the wattage above.`],
-    thermal: ["Thermal headroom", ["%"], "How much room your Mac has before heat starts to slow it down, with macOS's thermal state."],
-    mem: ["Memory", ["%", "GB"], "Memory in use, physical and swap, and memory pressure with a 30-second graph on a fixed 0–100 scale."],
-    storage: ["Storage", ["GB", "MB/s"], "Your drive's free space, and live read and write speed."],
-    fans: ["Fans", ["rpm"], "Each fan's speed against its maximum."],
-    battery: ["Battery", ["W", "°C", "%"], "Power source and flow, battery temperature and charge."],
-    sys: ["System", ["Hz"], "Game resolution, refresh rate, Game Mode, thermal state, macOS, chip and core counts. With no game drawing, resolution shows a dash."]
-  };
-  const DETAILED_TITLES = { gpu: "Graphics", cpu: "Processor" };
-  // Readings that show more in Detailed get their own explanation there
-  const DETAILED_READINGS = {
-    cost: ["Energy cost", ["€/h", "€", "Wh", "€/kWh"], `What the whole chip's draw costs you: per hour right now, for 100 hours of play at this rate, and the energy and money this session has used so far. Priced at ${PLACE}'s electricity rate with taxes included (${KWH.toFixed(2)} €/kWh).`]
-  };
-  const MODES = {
-    fps: {
-      name: "FPS", tpl: () => tplPill(false), legend: [],
-      blurb: "One small capsule with the numbers that matter most while you play. Point at any part to see what it shows.",
-      list: ["rate", "cpuUse", "gpuUse", "hitch"]
-    },
-    balanced: {
-      name: "Balanced", tpl: tplBalanced, legend: ["target", "redline", "core"],
-      blurb: "The essentials while you play: frames, the chip's power and heat, what it costs to run, memory, fans and battery.",
-      list: ["fps", "gpu", "cpu", "power", "cost", "mem", "fans", "battery"]
-    },
-    detailed: {
-      name: "Detailed", tpl: tplDetailed, legend: ["target", "redline", "core"],
-      blurb: "Everything Redline can read, grouped like an instrument panel. For tuning settings and tracking down stutter.",
-      list: ["app", "fps", "gpu", "cpu", "power", "cost", "thermal", "mem", "storage", "fans", "battery", "sys"]
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const pick = (obj, path) => String(path).split(".").reduce((o, k) => (o && typeof o === "object" ? o[k] : undefined), obj);
+  function releaseValue(path) {
+    const [platform, key] = String(path).split(".");
+    const r = RELEASE[platform] || {};
+    if (key === "versionShort") {
+      const m = String(r.version || "").match(/^(\d+)\.(\d+)(?:\.(\d+))?/);
+      return m ? (m[3] && m[3] !== "0" ? `${m[1]}.${m[2]}.${m[3]}` : `${m[1]}.${m[2]}`) : null;
     }
-  };
-  const LEGEND = {
-    target: `<span><i class="lg lg-dash"></i>Refresh target</span>`,
-    redline: `<span><i class="lg lg-notch"></i>Redline (88%)</span>`,
-    core: `<span><i class="lg lg-core"></i>Core load</span>`
-  };
-
-  let mode = "balanced";
-  let hl = null;
-  let switchToken = 0;
-  let segPrev = null;
-
-  const info = (id) => {
-    const [title, tags, text] = (mode === "detailed" && DETAILED_READINGS[id]) || READINGS[id];
-    return [mode === "detailed" && DETAILED_TITLES[id] ? DETAILED_TITLES[id] : title, tags, text];
-  };
-
-  function renderReadings() {
-    const m = MODES[mode];
-    el.modeHead.innerHTML = `<div class="mh-top"><h3>${m.name}</h3><span class="count">${m.list.length} readings</span></div><p>${m.blurb}</p>`;
-    el.readings.innerHTML = m.list.map((id) => {
-      const [t, tags, p] = info(id);
-      const chips = tags.length ? `<span class="tags">${tags.map((x) => `<span>${x}</span>`).join("")}</span>` : "";
-      return `<li data-sec="${id}"><h3><span>${t}</span>${chips}</h3><p>${p}</p></li>`;
-    }).join("");
-    el.legend.innerHTML = m.legend.map((x) => LEGEND[x]).join("");
-  }
-
-  /* Sliding switch indicator, animated with FLIP so only transform moves */
-  function moveIndicator(animate) {
-    const active = el.tabs.find((b) => b.dataset.mode === mode);
-    if (!active) return;
-    const x = active.offsetLeft, w = active.offsetWidth;
-    const ind = el.segInd;
-    const to = `translate3d(${x}px, 0, 0)`;
-    ind.style.transition = "none";
-    ind.style.width = `${w}px`;
-    if (animate && segPrev && !reduce) {
-      // start where the old tab was (scaled to its width), then glide
-      ind.style.transform = `translate3d(${segPrev.x}px, 0, 0) scaleX(${(segPrev.w / w).toFixed(4)})`;
-      void ind.offsetWidth;
-      ind.style.transition = "";
-      ind.style.transform = to;
-    } else {
-      ind.style.transform = to;
-      void ind.offsetWidth;
-      ind.style.transition = "";
+    if (key === "date") {
+      const m = String(r.date || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      return m && +m[2] >= 1 && +m[2] <= 12 ? `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}` : null;
     }
-    segPrev = { x, w };
+    if (key === "size") return typeof r.size === "number" && r.size > 0 ? `${(r.size / 1e6).toFixed(1)} MB` : null;
+    const v = pick(RELEASE, path);
+    return v === undefined || v === null || typeof v === "object" ? null : String(v);
   }
-
-  function setHighlight(id) {
-    if (hl === id) return;
-    hl = id;
-    el.modesHud.classList.toggle("has-hl", !!id);
-    $$("[data-sec]", el.modesHud).forEach((s) => s.classList.toggle("hl", s.dataset.sec === id));
-    el.readings.classList.toggle("has-hl", !!id);
-    $$("li", el.readings).forEach((li) => li.classList.toggle("active", li.dataset.sec === id));
-  }
-
-  /* FPS mode: the capsule is wider than the stage on smaller screens, so it shrinks to fit
-     (CSS zoom, callouts included; set on render and resize, never animated). Above phone size
-     it can also be shown larger: whichever size reads bigger once it fits wins. */
-  function fitPill(pill) {
-    const hud = el.modesHud;
-    const cs = getComputedStyle(el.modesStage);
-    const room = el.modesStage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 8;   // 8 px for a wider number
-    hud.style.setProperty("--pill-fit", "1");
-    const size = (large) => {
-      hud.classList.toggle("pill-large", large);
-      const scale = Math.min(1, room / pill.offsetWidth);
-      return { large, scale, text: scale * parseFloat(getComputedStyle(pill).fontSize) };
-    };
-    const sizes = matchMedia("(min-width: 621px)").matches ? [size(true), size(false)] : [size(false)];
-    const best = sizes.reduce((a, b) => (b.text > a.text ? b : a));
-    hud.classList.toggle("pill-large", best.large);
-    hud.style.setProperty("--pill-fit", best.scale.toFixed(3));
-  }
-
-  /* FPS mode: label each part of the capsule with a callout line.
-     Uses layout offsets (not transformed rects), measured once per render. */
-  function placeCallouts() {
-    const pill = $(".hud-pill", el.modesHud);
-    if (!pill) return;
-    fitPill(pill);
-    let box = $(".callouts", el.modesHud);
-    if (!box) { box = document.createElement("div"); box.className = "callouts"; box.setAttribute("aria-hidden", "true"); el.modesHud.appendChild(box); }
-    box.style.top = `${pill.offsetTop + pill.offsetHeight}px`;
-    box.innerHTML = $$(".pp", pill).map((p, i) => {
-      const x = p.offsetLeft + p.offsetWidth / 2;
-      return `<div class="callout d${i % 2 ? 2 : 1}" data-sec="${p.dataset.sec}" style="left:${x.toFixed(1)}px"><i></i><span>${READINGS[p.dataset.sec][0]}</span></div>`;
-    }).join("");
-  }
-
-  function renderModeHud() {
-    el.modesHud.innerHTML = MODES[mode].tpl();
-    el.modesHud.classList.toggle("is-pill", mode === "fps");
-    el.modesStage.classList.toggle("pill-mode", mode === "fps");
-    bind(el.modesHud);
-    update(el.modesHud);
-    if (mode === "fps") placeCallouts();
-    renderReadings();
-  }
-
-  async function setMode(next, animate = true) {
-    const token = ++switchToken;
-    mode = next;
-    setHighlight(null);
-    el.tabs.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.mode === mode)));
-    moveIndicator(animate);
-
-    const canAnimate = animate && !reduce;
-    if (canAnimate) {
-      await Promise.all([
-        el.modesHud.animate(
-          [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translate3d(0, 12px, 0) scale(.98)" }],
-          { duration: 220, easing: EASE_IN, fill: "forwards" }).finished,
-        el.side.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: EASE_IN, fill: "forwards" }).finished
-      ]).catch(() => {});
-      if (token !== switchToken) return;
-    }
-
-    renderModeHud();
-
-    if (canAnimate) {
-      el.modesHud.getAnimations().forEach((a) => a.cancel());
-      el.side.getAnimations().forEach((a) => a.cancel());
-      el.modesHud.animate(
-        [{ opacity: 0, transform: "translate3d(0, -8px, 0) scale(.985)" }, { opacity: 1, transform: "none" }],
-        { duration: 700, easing: EASE_OUT });
-      $$(".sec, .pp, .callout", el.modesHud).forEach((s, i) => s.animate(
-        [{ opacity: 0, transform: "translate3d(0, 8px, 0)" }, { opacity: 1, transform: "none" }],
-        { duration: 600, delay: 60 + i * 40, easing: EASE_OUT, fill: "backwards" }));
-      [el.modeHead, ...$$("li", el.readings)].forEach((n, i) => n.animate(
-        [{ opacity: 0, transform: "translate3d(0, 14px, 0)" }, { opacity: 1, transform: "none" }],
-        { duration: 650, delay: i * 45, easing: EASE_OUT, fill: "backwards" }));
-    }
-  }
-
-  el.tabs.forEach((b) => b.addEventListener("click", () => { if (b.dataset.mode !== mode) setMode(b.dataset.mode); }));
-
-  // Point at a stat in the HUD -> it lights up and its description is highlighted
-  el.modesHud.addEventListener("pointerover", (e) => {
-    const s = e.target.closest("[data-sec]");
-    if (s) setHighlight(s.dataset.sec);
-  }, { passive: true });
-  el.modesHud.addEventListener("pointerleave", () => setHighlight(null), { passive: true });
-  el.modesHud.addEventListener("click", (e) => {      // touch screens: tap to toggle
-    const s = e.target.closest("[data-sec]");
-    if (s && !finePointer) setHighlight(hl === s.dataset.sec ? null : s.dataset.sec);
-  });
-  // Point at a description -> its stat lights up
-  el.readings.addEventListener("pointerover", (e) => {
-    const li = e.target.closest("li");
-    if (li) setHighlight(li.dataset.sec);
-  }, { passive: true });
-  el.readings.addEventListener("pointerleave", () => setHighlight(null), { passive: true });
-  el.readings.addEventListener("click", (e) => {
-    const li = e.target.closest("li");
-    if (li) setHighlight(hl === li.dataset.sec ? null : li.dataset.sec);
-  });
-
-  /* =========================================================
-     5. Navigation: hide on scroll, active section, mobile menu
-     ========================================================= */
-  let menuOpen = false;
-
-  function setMenu(open) {
-    menuOpen = open;
-    root.classList.toggle("menu-open", open);
-    el.menu.classList.toggle("open", open);
-    el.navToggle.setAttribute("aria-expanded", String(open));
-    el.navToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-    el.menu.setAttribute("aria-hidden", String(!open));
-    el.menu.toggleAttribute("inert", !open);
-    if (open) el.nav.classList.remove("hide");
-  }
-  el.navToggle.addEventListener("click", () => setMenu(!menuOpen));
-  $$("a", el.menu).forEach((a, i) => { a.style.setProperty("--i", i); a.addEventListener("click", () => setMenu(false)); });
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && menuOpen) { setMenu(false); el.navToggle.focus(); } });
-  matchMedia("(min-width: 981px)").addEventListener?.("change", (e) => { if (e.matches && menuOpen) setMenu(false); });
-
-  // Active-section indicator under the nav links
-  let activeLink = null;
-  function placeNavInd() {
-    el.navLinks.forEach((a) => a.classList.toggle("active", a === activeLink));
-    if (!activeLink || !activeLink.offsetWidth) { el.navInd.classList.remove("on"); return; }
-    el.navInd.style.transform = `translate3d(${activeLink.offsetLeft}px, 0, 0) scaleX(${(activeLink.offsetWidth / 100).toFixed(3)})`;
-    el.navInd.classList.add("on");
-  }
-  const navTargets = el.navLinks.map((a) => $(a.getAttribute("href"))).filter(Boolean);
-  const sectionIO = new IntersectionObserver((entries) => {
-    entries.sort((a, b) => a.isIntersecting - b.isIntersecting).forEach((en) => {
-      const link = el.navLinks.find((a) => a.getAttribute("href") === `#${en.target.id}`);
-      if (en.isIntersecting) activeLink = link;
-      else if (activeLink === link) activeLink = null;
+  function fillRelease(scope = document) {
+    $$("[data-release]", scope).forEach((n) => {
+      const v = releaseValue(n.getAttribute("data-release"));
+      if (v && n.textContent !== v) n.textContent = v;
     });
-    placeNavInd();
-  }, { rootMargin: "-45% 0px -50% 0px" });
-  navTargets.forEach((s) => sectionIO.observe(s));
+    $$("[data-release-href]", scope).forEach((a) => {
+      const v = pick(RELEASE, a.getAttribute("data-release-href"));
+      if (typeof v === "string" && /^https:\/\/\S+$/.test(v) && a.getAttribute("href") !== v) a.setAttribute("href", v);
+    });
+  }
+  fillRelease();
 
-  // Anchor links scroll natively (smooth via CSS). Placeholder links ("#") do nothing,
-  // and the nav stays put while the page glides to a section you picked.
-  let keepNavUntil = 0;
-  document.addEventListener("click", (e) => {
-    const a = e.target.closest('a[href^="#"]');
-    if (!a) return;
-    if (a.getAttribute("href") === "#") { e.preventDefault(); return; }
-    keepNavUntil = performance.now() + 1400;
-    el.nav.classList.remove("hide");
-  });
+  /* ---------- 2. Which computer: html[data-os], and the download buttons ----------
+     Only a Mac gets the disk image; everyone else goes to the download page. */
+  const OS = (() => {
+    const ua = navigator.userAgent || "";
+    const data = navigator.userAgentData;
+    const platform = (data && data.platform) || navigator.platform || "";
+    if ((data && data.mobile) || /iPhone|iPad|iPod|Android/i.test(ua)) return "mobile";
+    if (/Mac/i.test(platform) || /Macintosh/i.test(ua)) return navigator.maxTouchPoints > 1 ? "mobile" : "mac";   // an iPad says Macintosh
+    if (/Win/i.test(platform) || /Windows/i.test(ua)) return "windows";
+    return "other";
+  })();
+  root.dataset.os = OS;
+  if (OS !== "mac") {
+    $$("[data-os-download]").forEach((a) => {
+      const href = a.getAttribute("data-os-alt-href"), label = a.getAttribute("data-os-alt-label");
+      if (href) a.setAttribute("href", href);
+      if (label) a.textContent = label;
+    });
+  }
+  const year = $("#year");
+  if (year) year.textContent = String(new Date().getFullYear());
 
   /* =========================================================
-     6. Scroll: one batched handler, no hijacking
+     3. Navigation: hides when scrolling down, comes back when scrolling up
      ========================================================= */
-  let lastY = scrollY;
-  let maxScroll = 1;
-  const measureDoc = () => { maxScroll = Math.max(1, root.scrollHeight - innerHeight); };
+  const nav = $("#nav");
+  const toggle = $("#nav-toggle");
+  const menu = $("#menu");
+  const progress = $(".progress");
+  const progressByScript = !!progress && !(window.CSS && CSS.supports && CSS.supports("animation-timeline: scroll()"));
+  let menuOpen = false, navLock = 0, lastY = Math.max(0, window.scrollY), scrollQueued = false;
 
-  const visible = { hero: true, modes: false, gauge: false, marquee: false };
-
-  const onScroll = perFrame(() => {
-    const y = scrollY;
-    const dy = y - lastY;
-    el.nav.classList.toggle("scrolled", y > 30);
-    // Hide on scroll down, show on scroll up. Ignore big jumps (restored position, keyboard End)
-    // and scrolling caused by a link you just clicked.
-    if (!menuOpen && Math.abs(dy) > 4 && Math.abs(dy) < innerHeight && performance.now() > keepNavUntil) {
-      el.nav.classList.toggle("hide", dy > 0 && y > 500);
+  function onScrollFrame() {
+    scrollQueued = false;
+    const y = Math.max(0, window.scrollY);
+    if (nav) {
+      nav.classList.toggle("scrolled", y > 8);
+      if (!menuOpen && Date.now() > navLock && !nav.contains(document.activeElement)) {
+        if (y > lastY + 6 && y > 160) nav.classList.add("hide");
+        else if (y < lastY - 6 || y <= 160) nav.classList.remove("hide");
+      }
     }
-
-    if (!scrollTimeline || reduce) el.progress.style.transform = `scaleX(${(y / maxScroll).toFixed(4)})`;
-    if (!scrollTimeline && !reduce && y < innerHeight * 1.2) {
-      el.stageScroll.style.transform = `translate3d(0, ${(y * 0.06).toFixed(1)}px, 0)`;
+    if (progressByScript) {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max).toFixed(4) : 0})`;
     }
     lastY = y;
+  }
+  addEventListener("scroll", () => { if (!scrollQueued) { scrollQueued = true; requestAnimationFrame(onScrollFrame); } }, { passive: true });
+  onScrollFrame();
+  if (nav) nav.addEventListener("focusin", () => nav.classList.remove("hide"));
+
+  // A link to a place on this page keeps the nav in view while the page scrolls there
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a[href*='#']");
+    if (!a || !nav) return;
+    let url;
+    try { url = new URL(a.href, location.href); } catch (err) { return; }
+    if (url.pathname === location.pathname && url.hash) { navLock = Date.now() + 1200; nav.classList.remove("hide"); }
   });
-  addEventListener("scroll", () => { scrollGen++; onScroll(); }, { passive: true });
 
-  /* =========================================================
-     7. Pointer effects (fine pointers on capable devices only)
-     ========================================================= */
-  function spotlight(card) {
-    const spot = document.createElement("span");
-    spot.className = "spot";
-    card.prepend(spot);
-    let rect = null, gen = -1;
-    const move = perFrame((e) => {
-      if (!rect || gen !== scrollGen) { rect = card.getBoundingClientRect(); gen = scrollGen; }
-      spot.style.transform = `translate3d(${(e.clientX - rect.left).toFixed(1)}px, ${(e.clientY - rect.top).toFixed(1)}px, 0)`;
+  /* ---------- The mobile menu: focus moves in, Tab stays inside, Esc closes ---------- */
+  const outside = () => [$("#main"), $(".footer"), $(".skip-link"), $(".nav-brand"), ...$$(".nav-actions > :not(.nav-toggle)")].filter(Boolean);
+  function setMenu(open, refocus = true) {
+    if (!menu || !toggle || open === menuOpen) return;
+    menuOpen = open;
+    root.classList.toggle("menu-open", open);
+    menu.classList.toggle("open", open);
+    menu.toggleAttribute("inert", !open);
+    menu.setAttribute("aria-hidden", String(!open));
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    outside().forEach((n) => n.toggleAttribute("inert", open));
+    document.body.style.overflow = open ? "hidden" : "";
+    if (open) {
+      nav.classList.remove("hide");
+      const first = $("a", menu);
+      if (first) first.focus({ preventScroll: true });
+    } else if (refocus) toggle.focus({ preventScroll: true });
+  }
+  if (toggle && menu) {
+    toggle.addEventListener("click", () => setMenu(!menuOpen));
+    menu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false, false); });
+    document.addEventListener("keydown", (e) => {
+      if (!menuOpen) return;
+      if (e.key === "Escape") { e.preventDefault(); setMenu(false); return; }
+      if (e.key !== "Tab") return;
+      const ring = [toggle, ...$$("a[href], button", menu)];
+      const i = ring.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); ring[ring.length - 1].focus(); }
+      else if (!e.shiftKey && (i === ring.length - 1 || i < 0)) { e.preventDefault(); ring[0].focus(); }
     });
-    card.addEventListener("pointerenter", (e) => { rect = null; card.classList.add("lit"); move(e); }, { passive: true });
-    card.addEventListener("pointermove", move, { passive: true });
-    card.addEventListener("pointerleave", () => card.classList.remove("lit"), { passive: true });
+    onChange(media("(min-width: 981px)"), (e) => { if (e.matches) setMenu(false, false); });
   }
 
-  function magnetic(btn) {
-    let rect = null, gen = -1;
-    const move = perFrame((e) => {
-      if (!rect || gen !== scrollGen) { rect = btn.getBoundingClientRect(); gen = scrollGen; }
-      const dx = e.clientX - (rect.left + rect.width / 2), dy = e.clientY - (rect.top + rect.height / 2);
-      btn.style.translate = `${(dx * 0.18).toFixed(1)}px ${(dy * 0.28).toFixed(1)}px`;
-    });
-    btn.addEventListener("pointerenter", () => { rect = null; }, { passive: true });
-    btn.addEventListener("pointermove", move, { passive: true });
-    btn.addEventListener("pointerleave", () => { btn.style.translate = ""; }, { passive: true });
-  }
-
-  function heroParallax() {
-    const hero = $(".hero");
-    const depthEls = $$("[data-depth]", el.heroStage).map((n) => [n, +n.dataset.depth]);
-    const target = { x: 0, y: 0, gx: 420, gy: 120 };
-    const cur = { x: 0, y: 0, gx: 420, gy: 120 };
-    let rect = null, gen = -1, running = false;
-
-    function step() {
-      cur.x = lerp(cur.x, target.x, 0.07);
-      cur.y = lerp(cur.y, target.y, 0.07);
-      cur.gx = lerp(cur.gx, target.gx, 0.12);
-      cur.gy = lerp(cur.gy, target.gy, 0.12);
-      for (const [n, d] of depthEls) n.style.transform = `translate3d(${(cur.x * d).toFixed(2)}px, ${(cur.y * d).toFixed(2)}px, 0)`;
-      el.heroStage.style.transform = `rotateX(${(-cur.y * 3).toFixed(3)}deg) rotateY(${(cur.x * 4).toFixed(3)}deg)`;
-      el.stageGlow.style.transform = `translate3d(${cur.gx.toFixed(1)}px, ${cur.gy.toFixed(1)}px, 0)`;
-      const settled = Math.abs(cur.x - target.x) < 0.0005 && Math.abs(cur.y - target.y) < 0.0005 &&
-        Math.abs(cur.gx - target.gx) < 0.3 && Math.abs(cur.gy - target.gy) < 0.3;
-      if (settled || !visible.hero) running = false; else requestAnimationFrame(step);
+  /* ---------- The indicator under the nav links ----------
+     Placed under the current page's link without animation; on hover or focus it glides
+     to that link and back on leave. On Home (no current link) it fades in on hover only. */
+  const ind = $(".nav-ind");
+  const navLinks = $$(".nav-links a");
+  const navBox = $(".nav-links");
+  const current = navLinks.find((a) => a.hasAttribute("aria-current"));
+  let indOn = false;
+  function placeInd(a, glide) {
+    if (!ind) return;
+    if (!a || !a.offsetWidth) { ind.style.opacity = "0"; indOn = false; return; }
+    const t = `translate3d(${a.offsetLeft + 14}px, 0, 0) scaleX(${((a.offsetWidth - 28) / 100).toFixed(3)})`;
+    if (glide && indOn) ind.style.transform = t;
+    else {
+      ind.style.transition = "opacity var(--rl-duration-fade-in) var(--rl-ease-standard)";
+      ind.style.transform = t;
+      void ind.offsetWidth;
+      ind.style.transition = "";
     }
-    const start = () => { if (!running) { running = true; requestAnimationFrame(step); } };
-
-    hero.addEventListener("pointermove", (e) => {
-      target.x = (e.clientX / innerWidth) * 2 - 1;
-      target.y = (e.clientY / innerHeight) * 2 - 1;
-      if (!rect || gen !== scrollGen) { rect = el.heroStage.getBoundingClientRect(); gen = scrollGen; }
-      target.gx = e.clientX - rect.left;
-      target.gy = e.clientY - rect.top;
-      start();
-    }, { passive: true });
-    hero.addEventListener("pointerleave", () => { target.x = 0; target.y = 0; start(); }, { passive: true });
+    ind.style.opacity = "1";
+    indOn = true;
   }
-
-  if (pointerFx && !reduce) {
-    heroParallax();
-    $$("[data-spotlight]").forEach(spotlight);
-    $$(".btn:not(.btn-block)").forEach(magnetic);
+  const indRest = () => { if (current) placeInd(current, true); else if (ind) { ind.style.opacity = "0"; indOn = false; } };
+  if (ind && navBox) {
+    navLinks.forEach((a) => {
+      const go = () => placeInd(a, true);
+      a.addEventListener("pointerenter", go);
+      a.addEventListener("focus", go);
+    });
+    navBox.addEventListener("pointerleave", indRest);
+    navBox.addEventListener("focusout", (e) => { if (!navBox.contains(e.relatedTarget)) indRest(); });
+    if (current) {
+      placeInd(current, false);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => placeInd(current, false));
+    }
   }
 
   /* =========================================================
-     8. Reveals, headline words, counters
+     4. Reveals: [data-reveal] gets .in when 12% of it shows. Elements that come into view
+        together rise one after another (60 ms apart, at most 6 steps).
      ========================================================= */
-  function splitWords(node, counter) {
-    [...node.childNodes].forEach((child) => {
-      if (child.nodeType === 3) {
-        const frag = document.createDocumentFragment();
-        child.textContent.split(/(\s+)/).forEach((part) => {
-          if (!part) return;
-          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(" ")); return; }
-          const w = document.createElement("span");
-          w.className = "w";
-          const inner = document.createElement("span");
-          inner.textContent = part;
-          inner.style.setProperty("--i", counter.i++);
-          w.appendChild(inner);
-          frag.appendChild(w);
-        });
-        child.replaceWith(frag);
-      } else if (child.nodeType === 1 && child.tagName !== "BR") {
-        splitWords(child, counter);
-      }
-    });
-  }
-  $$("[data-split]").forEach((h) => splitWords(h, { i: 0 }));
-  $$(".feature").forEach((f, i) => f.style.setProperty("--d", `${(i % 3) * 100}ms`));
-
-  function countUp(node) {
-    const to = +node.dataset.count;
-    if (reduce) { node.textContent = to; return; }
-    const start = performance.now(), dur = 1500;
-    node.textContent = "0";
-    const stepFn = (now) => {
-      const t = clamp((now - start) / dur, 0, 1);
-      node.textContent = Math.round(to * (t === 1 ? 1 : 1 - Math.pow(2, -10 * t)));
-      if (t < 1) requestAnimationFrame(stepFn);
-    };
-    requestAnimationFrame(stepFn);
-  }
-
-  function startReveals() {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
+  let revealIO = null;
+  function reveal(scope = document) {
+    const items = $$("[data-reveal]:not(.in)", scope);
+    if (!root.classList.contains("js") || !IO) { items.forEach((n) => n.classList.add("in")); return; }
+    revealIO = revealIO || new IntersectionObserver((entries) => {
+      let i = 0;
+      entries.filter((en) => en.isIntersecting).forEach((en) => {
+        en.target.style.setProperty("--i", String(Math.min(i++, 6)));
         en.target.classList.add("in");
-        $$("[data-count]", en.target).forEach(countUp);
-        io.unobserve(en.target);
+        revealIO.unobserve(en.target);
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
-    $$(".reveal, [data-split]").forEach((n) => io.observe(n));
+    }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+    items.forEach((n) => revealIO.observe(n));
   }
+  reveal();
 
-  /* =========================================================
-     9. Thermal gauge (HTML needle, rotated on the GPU)
-     ========================================================= */
-  let gaugeShown = 0, gaugeTween = 0;
-  function setGauge(t) {
-    el.needle.style.transform = `rotate(${(-90 + t * 1.8).toFixed(1)}deg)`;
-    const from = gaugeShown, to = t;
-    gaugeShown = t;
-    cancelAnimationFrame(gaugeTween);
-    if (reduce || Math.abs(to - from) < 8) { el.gaugeValue.textContent = `${Math.round(100 - to)}%`; return; }
-    const start = performance.now(), dur = 1400;          // count along with a big sweep
-    const stepFn = (now) => {
-      const p = clamp((now - start) / dur, 0, 1), e = 1 - Math.pow(1 - p, 4);
-      el.gaugeValue.textContent = `${Math.round(100 - lerp(from, to, e))}%`;
-      if (p < 1) gaugeTween = requestAnimationFrame(stepFn);
-    };
-    gaugeTween = requestAnimationFrame(stepFn);
+  /* ---------- 5. Copy buttons: data-copy="#id" | "url" | "release:mac.sha256" | text ---------- */
+  async function copy(text, button) {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; }
+    catch (err) {
+      try {
+        const t = document.createElement("textarea");
+        t.value = text; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+        document.body.appendChild(t); t.select(); ok = document.execCommand("copy"); t.remove();
+      } catch (err2) { ok = false; }
+    }
+    if (button) {
+      const label = $("[data-copy-label]", button) || button;
+      if (!button.dataset.copyRest) button.dataset.copyRest = label.textContent;
+      label.textContent = ok ? "Copied" : "Couldn't copy";
+      clearTimeout(button._copyTimer);
+      button._copyTimer = setTimeout(() => { label.textContent = button.dataset.copyRest; }, 1600);
+    }
+    announce(ok ? "Copied" : "Couldn't copy");
+    return ok;
   }
-
-  /* =========================================================
-     10. Accordion (FAQ)
-     ========================================================= */
-  $$(".faq details").forEach((d) => {
-    const summary = $("summary", d), body = $(".faq-body", d);
-    let anim = null, closing = false;
-    summary.addEventListener("click", (e) => {
-      if (reduce) return;                       // native, instant
-      e.preventDefault();
-      if (anim) anim.cancel();
-      if (!d.open || closing) {
-        closing = false;
-        d.classList.remove("closing");
-        d.open = true;
-        const h = body.offsetHeight;
-        anim = body.animate([{ height: "0px", opacity: 0 }, { height: `${h}px`, opacity: 1 }], { duration: 520, easing: EASE });
-        anim.onfinish = () => { anim = null; };
-      } else {
-        closing = true;
-        d.classList.add("closing");
-        const h = body.offsetHeight;
-        anim = body.animate([{ height: `${h}px`, opacity: 1 }, { height: "0px", opacity: 0 }], { duration: 380, easing: "cubic-bezier(.65, 0, .35, 1)" });
-        anim.onfinish = () => { d.open = false; d.classList.remove("closing"); closing = false; anim = null; };
-      }
-    });
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-copy]");
+    if (!b) return;
+    const v = b.getAttribute("data-copy") || "";
+    let text = v;
+    if (v.charAt(0) === "#") { const n = document.getElementById(v.slice(1)); text = n ? n.textContent.trim() : ""; }
+    else if (v === "url") text = location.origin + location.pathname;
+    else if (v.indexOf("release:") === 0) text = releaseValue(v.slice(8)) || "";
+    if (text) { e.preventDefault(); copy(text, b); }
   });
 
-  /* =========================================================
-     11. Donations
-     The money never touches this site: the button opens the payment
-     provider's own secure checkout (Stripe, PayPal or Ko-fi), set up
-     in js/config.js.
-     ========================================================= */
-  const CURRENCY = String(DONATIONS.currency || "USD").toUpperCase();
-  const MIN_AMOUNT = 1, MAX_AMOUNT = 10000;
-  const money = (n) => {
-    try { return new Intl.NumberFormat("en", { style: "currency", currency: CURRENCY, maximumFractionDigits: 0, minimumFractionDigits: 0 }).format(n); }
-    catch (e) { return `${n} ${CURRENCY}`; }
-  };
-  const SYMBOL = (() => {
-    try { return new Intl.NumberFormat("en", { style: "currency", currency: CURRENCY }).formatToParts(0).find((p) => p.type === "currency").value; }
-    catch (e) { return CURRENCY; }
-  })();
-  $$(".cur").forEach((n) => { n.textContent = SYMBOL; });
-
-  const AMOUNTS = (Array.isArray(DONATIONS.amounts) ? DONATIONS.amounts : [3, 5, 10, 25])
-    .map(Number).filter((n) => n >= MIN_AMOUNT && n <= MAX_AMOUNT);
-  if (!AMOUNTS.length) AMOUNTS.push(3, 5, 10, 25);
-
-  const chipBox = $(".chips");
-  const other = $("#donate-other");
-  const otherWrap = $(".chip-other");
-  const donateBtn = $("#donate-btn");
-  const donateMsg = $("#donate-msg");
-  const donateNeedle = $(".donate-needle");
-  const DEFAULT_MSG = donateMsg.textContent;
-
-  // Build the amount buttons from the settings
-  $$(".chip", chipBox).forEach((c) => c.remove());
-  AMOUNTS.forEach((a) => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "chip"; b.dataset.amount = a;
-    b.setAttribute("role", "radio"); b.setAttribute("aria-checked", "false");
-    b.textContent = money(a);
-    chipBox.insertBefore(b, otherWrap);
-  });
-  const chips = $$(".chip", chipBox);
-  let amount = AMOUNTS[Math.min(1, AMOUNTS.length - 1)];
-
-  function setMsg(text, isError) {
-    if (donateMsg.textContent === text && donateMsg.classList.contains("err") === !!isError) return;
-    donateMsg.textContent = text;
-    donateMsg.classList.toggle("err", !!isError);
-    if (!reduce) donateMsg.animate([{ opacity: 0, transform: "translate3d(0, 4px, 0)" }, { opacity: 1, transform: "none" }], { duration: 350, easing: EASE });
-  }
-  function setAmount(n) {
-    amount = n;
-    donateBtn.textContent = n >= MIN_AMOUNT ? `Donate ${money(n)}` : "Donate";
-    otherWrap.classList.remove("invalid");
-    setMsg(DEFAULT_MSG, false);
-    donateNeedle.style.transform = `rotate(${(-137 + clamp(n / 50, 0, 1) * 137).toFixed(1)}deg)`;  // watermark needle climbs with the amount
-  }
-  function selectChip(c) {
-    chips.forEach((x) => { x.classList.toggle("on", x === c); x.setAttribute("aria-checked", String(x === c)); });
-  }
-  chips.forEach((c) => c.addEventListener("click", () => {
-    selectChip(c);
-    otherWrap.classList.remove("on");
-    other.value = "";
-    setAmount(+c.dataset.amount);
-  }));
-  other.addEventListener("input", () => {
-    selectChip(null);
-    otherWrap.classList.add("on");
-    setAmount(Math.floor(parseFloat(other.value) || 0));
-  });
-
-  // Where the button should send the visitor, or null if donations aren't set up yet
-  const isLink = (u) => typeof u === "string" && /^https:\/\/\S+$/.test(u.trim());
-  const handle = (s) => String(s || "").trim().replace(/^@/, "").replace(/^https?:\/\/[^/]+\//i, "").replace(/^paypalme\//i, "").split(/[/?#]/)[0];
-  function checkout() {
-    const provider = String(DONATIONS.provider || "").toLowerCase();
-    if (provider === "stripe") {
-      const links = DONATIONS.stripe || {};
-      const fixed = links[amount];
-      if (isLink(fixed)) return { url: fixed.trim(), note: "Opening secure checkout…" };
-      if (isLink(links.other)) return { url: links.other.trim(), note: `Opening secure checkout. Enter ${money(amount)} there.` };
-      return null;
-    }
-    if (provider === "paypal" && handle(DONATIONS.paypal)) {
-      return { url: `https://paypal.me/${encodeURIComponent(handle(DONATIONS.paypal))}/${amount}${CURRENCY}`, note: "Opening PayPal…" };
-    }
-    if (provider === "kofi" && handle(DONATIONS.kofi)) {
-      return { url: `https://ko-fi.com/${encodeURIComponent(handle(DONATIONS.kofi))}`, note: `Opening Ko-fi. Choose ${money(amount)} there.` };
-    }
-    return null;
-  }
-
-  donateBtn.addEventListener("click", () => {
-    if (!(amount >= MIN_AMOUNT) || amount > MAX_AMOUNT) {
-      otherWrap.classList.remove("invalid");
-      void otherWrap.offsetWidth;                 // restart the nudge
-      otherWrap.classList.add("invalid");
-      setMsg(`Enter an amount from ${money(MIN_AMOUNT)} to ${money(MAX_AMOUNT)}.`, true);
-      other.focus();
-      return;
-    }
-    const c = checkout();
-    if (!c) { setMsg("Donations open soon. Thank you for wanting to help.", false); return; }
-    setMsg(c.note, false);
-    const win = window.open(c.url, "_blank");
-    if (win) win.opener = null;                   // the checkout page can't reach back into this one
-    else location.href = c.url;                   // pop-up blocked: go there in this tab
-  });
-
-  // Start on the second amount (or the only one)
-  selectChip(chips[Math.min(1, chips.length - 1)]);
-  setAmount(amount);
-
-  /* After paying, Stripe can send people back to  your-site/?thanks=1#donate
-     and we say thank you with a small toast. */
-  function thankYou() {
-    const params = new URLSearchParams(location.search);
-    if (!params.has("thanks")) return;
-    params.delete("thanks");
-    const q = params.toString();
-    history.replaceState(null, "", location.pathname + (q ? `?${q}` : "") + location.hash);
+  /* ---------- 6. After a donation: ?thanks=1 ---------- */
+  (function thankYou() {
+    let q;
+    try { q = new URLSearchParams(location.search); } catch (err) { return; }
+    if (q.get("thanks") !== "1") return;
+    q.delete("thanks");
+    const rest = q.toString();
+    history.replaceState(history.state, "", location.pathname + (rest ? `?${rest}` : "") + location.hash);
     const t = document.createElement("div");
     t.className = "toast";
     t.setAttribute("role", "status");
-    t.innerHTML = `${glyph(28)}<div class="toast-text"><strong>Thank you for supporting Redline.</strong><span>Your donation keeps the needle moving.</span></div>` +
-      `<button class="toast-x" type="button" aria-label="Close"><span></span><span></span></button>`;
+    t.innerHTML = `${GLYPH}<div class="toast-text"><strong>Thank you for supporting RedLine.</strong><span>Your donation keeps the needle moving.</span></div>` +
+      '<button class="toast-x" type="button" aria-label="Close"><span></span><span></span></button>';
     document.body.appendChild(t);
     requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add("show")));
-    let timer = 0;
-    const close = () => { clearTimeout(timer); t.classList.remove("show"); setTimeout(() => t.remove(), 800); };
-    t.querySelector(".toast-x").addEventListener("click", close);
-    timer = setTimeout(close, 9000);
+    const close = () => { t.classList.remove("show"); setTimeout(() => t.remove(), 900); };
+    $(".toast-x", t).addEventListener("click", close);
+    setTimeout(close, 9000);
+  })();
+
+  /* =========================================================
+     7. Home: the hero's light and pointer depth
+     ========================================================= */
+  const hero = $(".hero");
+  // A visitor who has stopped (no pointer, key, touch or scroll for 60 s) sees everything
+  // stop: the hero's light and the HUD demo pause, and the next input brings them back.
+  // One timer at most, re-armed only by input, so nothing runs while idle.
+  const IDLE_MS = 60000, idleSubs = [];
+  let idle = false, lastInput = 0, idleTimer = 0;
+  if (hero || window.RedLineHUD) {
+    const now = () => (window.performance ? performance.now() : Date.now());
+    const check = () => {
+      const left = IDLE_MS - (now() - lastInput);
+      if (left > 100) { idleTimer = setTimeout(check, left); return; }
+      idleTimer = 0; idle = true; idleSubs.forEach((fn) => fn());
+    };
+    const wake = () => {
+      lastInput = now();
+      if (idle) { idle = false; idleSubs.forEach((fn) => fn()); }
+      if (!idleTimer) idleTimer = setTimeout(check, IDLE_MS);
+    };
+    ["pointermove", "pointerdown", "keydown", "wheel", "touchstart", "scroll"].forEach((t) => addEventListener(t, wake, { capture: true, passive: true }));
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); });
+    wake();
+  }
+  if (hero && IO && !lite()) {
+    let seen = false;
+    const sync = () => hero.classList.toggle("live", seen && !document.hidden && !idle);
+    new IntersectionObserver(([en]) => { seen = en.isIntersecting; sync(); }).observe(hero);
+    document.addEventListener("visibilitychange", sync);
+    idleSubs.push(sync);
+  }
+  const heroStage = $("#hero-stage");
+  if (heroStage && finePointer && !lite() && !reduce) {
+    const layers = $$("[data-depth]", heroStage).map((n) => [n, parseFloat(n.getAttribute("data-depth")) || 0]);
+    let px = 0, py = 0, frame = 0;
+    const apply = () => {
+      frame = 0;
+      layers.forEach(([n, d]) => { n.style.transform = px || py ? `translate3d(${(px * d).toFixed(1)}px, ${(py * d).toFixed(1)}px, 0)` : ""; });
+    };
+    heroStage.addEventListener("pointermove", (e) => {
+      const r = heroStage.getBoundingClientRect();
+      px = (e.clientX - r.left) / r.width - 0.5;
+      py = (e.clientY - r.top) / r.height - 0.5;
+      if (!frame) frame = requestAnimationFrame(apply);
+    }, { passive: true });
+    heroStage.addEventListener("pointerleave", () => { px = py = 0; if (!frame) frame = requestAnimationFrame(apply); });
   }
 
   /* =========================================================
-     12. Photo reveal
+     8. Home: the HUD demo (js/hud.js). Every reading updates only the HUDs on screen.
      ========================================================= */
-  if (el.photo) {
-    const done = () => { el.photo.classList.add("loaded"); el.photoCover.classList.add("done"); };
-    if (el.photo.complete && el.photo.naturalWidth) done();
-    else { el.photo.addEventListener("load", done, { once: true }); el.photo.addEventListener("error", done, { once: true }); }
+  const HUD = window.RedLineHUD;
+  let onResizeHome = null;
+  if (HUD && $("#modes-hud")) onResizeHome = homeHUD(HUD);
+  // Web fonts arriving change the capsules' widths: fit them again
+  if (onResizeHome && document.fonts) {
+    document.fonts.addEventListener("loadingdone", () => onResizeHome());
+    if (document.fonts.ready) document.fonts.ready.then(() => onResizeHome());
   }
 
-  /* =========================================================
-     13. Visibility, readings loop, resize
-     ========================================================= */
-  const visIO = new IntersectionObserver((entries) => entries.forEach((en) => {
-    const key = en.target.dataset.vis;
-    const was = visible[key];
-    visible[key] = en.isIntersecting;
-    if (key === "marquee") el.marquee.classList.toggle("paused", !en.isIntersecting);
-    if (key === "gauge") setGauge(en.isIntersecting ? S.thermal : 0);
-    if (en.isIntersecting && !was) {
-      if (key === "hero") { update(el.heroHud); update(el.heroPill); }
-      if (key === "modes") { update(el.modesHud); update(el.menubar); }
+  function homeHUD(H) {
+    const { bind, update, bindings, measureGraphs, MODES, READINGS, DETAILED_READINGS, DETAILED_TITLES, LEGEND } = H;
+    const shown = new Set();
+    const seenIO = IO ? new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (en.isIntersecting) shown.add(en.target); else shown.delete(en.target);
+    })) : null;
+    const track = (n) => {
+      if (!n) return;
+      bind(n);
+      update(n);
+      if (seenIO) seenIO.observe(n); else shown.add(n);
+    };
+
+    const heroHud = $("#hero-hud"), heroPill = $("#hero-pill"), tilePill = $("#tile-pill");
+    // A capsule wider than the box it sits in shrinks to fit (CSS zoom, set on render, resize and
+    // once the web fonts are in). It never wraps (white-space in styles.css), so it's measured whole.
+    const fitWidth = (holder) => {
+      if (!holder || !holder.firstElementChild) return;
+      holder.style.zoom = "";
+      const room = holder.parentElement.clientWidth, need = holder.firstElementChild.getBoundingClientRect().width;
+      if (room > 0 && need > room) holder.style.zoom = String(Math.floor((room / need) * 1000) / 1000);
+    };
+    if (heroHud) { heroHud.innerHTML = H.tplHero(); track(heroHud); }
+    if (heroPill) { heroPill.innerHTML = H.tplPill(false); track(heroPill); fitWidth(heroPill); }
+    if (tilePill) { tilePill.innerHTML = H.tplPill(false); track(tilePill); fitWidth(tilePill); }
+    track($("#tile-mb"));
+    track($("#gauge"));
+
+    /* ---------- Modes: tabs, the HUD, its readings, and the two-way highlight ---------- */
+    const tablist = $(".tabs"), tabs = $$('.tabs [role="tab"]'), panel = $("#modes-panel");
+    const stage = $("#modes-stage"), hud = $("#modes-hud"), legend = $("#legend");
+    const side = $("#modes-side"), head = $("#mode-head"), list = $("#readings");
+    const menubar = $("#menubar"), mbItem = $("#mb-item");
+    let mode = "balanced", hl = null, pinned = null, hudOn = true, switching = 0, offNote = null;
+
+    const info = (id) => {
+      const [title, tags, text] = (mode === "detailed" && DETAILED_READINGS[id]) || READINGS[id];
+      return [mode === "detailed" && DETAILED_TITLES[id] ? DETAILED_TITLES[id] : title, tags, text];
+    };
+    function renderReadings() {
+      const m = MODES[mode];
+      head.innerHTML = `<div class="mh-top"><h3>${m.name}</h3><span class="count">${m.list.length} readings</span></div><p>${m.blurb}</p>`;
+      list.innerHTML = m.list.map((id) => {
+        const [t, tags, p] = info(id);
+        const chips = tags.length ? `<span class="tags" aria-hidden="true">${tags.map((x) => `<span>${x}</span>`).join("")}</span>` : "";
+        return `<li data-sec="${id}"><button class="r-btn" type="button" aria-pressed="false" aria-describedby="rd-${id}"><span>${t}</span>${chips}</button><p id="rd-${id}">${p}</p></li>`;
+      }).join("");
+      legend.innerHTML = hudOn ? m.legend.map((x) => LEGEND[x]).join("") : "";
     }
-  }));
-  [[el.heroStage, "hero"], [el.modesStage, "modes"], [el.gaugeBox, "gauge"], [el.marquee, "marquee"]]
-    .forEach(([n, key]) => { if (n) { n.dataset.vis = key; visIO.observe(n); } });
 
-  function readingsTick() {
-    if (document.hidden) return;
-    tick();
-    freshValues();
-    if (visible.hero) { update(el.heroHud); update(el.heroPill); }
-    if (visible.modes) { update(el.modesHud); update(el.menubar); }
-    if (visible.gauge) setGauge(S.thermal);
+    /* FPS mode: the capsule shrinks to fit the stage (CSS zoom, set on render and resize, never
+       animated); above phone size it may show larger, whichever reads bigger once it fits. */
+    function fitPill(pill) {
+      const cs = getComputedStyle(stage);
+      const room = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 8;
+      hud.style.setProperty("--pill-fit", "1");
+      const size = (large) => {
+        hud.classList.toggle("pill-large", large);
+        const scale = Math.min(1, room / pill.offsetWidth);
+        return { large, scale, text: scale * parseFloat(getComputedStyle(pill).fontSize) };
+      };
+      const sizes = media("(min-width: 621px)").matches ? [size(true), size(false)] : [size(false)];
+      const best = sizes.reduce((a, b) => (b.text > a.text ? b : a));
+      hud.classList.toggle("pill-large", best.large);
+      hud.style.setProperty("--pill-fit", best.scale.toFixed(3));
+    }
+    function placeCallouts() {
+      const pill = $(".hud-pill", hud);
+      if (!pill) return;
+      fitPill(pill);
+      let box = $(".callouts", hud);
+      if (!box) { box = document.createElement("div"); box.className = "callouts"; hud.appendChild(box); }
+      box.style.top = `${pill.offsetTop + pill.offsetHeight}px`;
+      box.innerHTML = $$(".pp", pill).map((p, i) => {
+        const x = p.offsetLeft + p.offsetWidth / 2;
+        return `<div class="callout d${i % 2 ? 2 : 1}" data-sec="${p.dataset.sec}" style="left:${x.toFixed(1)}px"><i></i><span>${READINGS[p.dataset.sec][0]}</span></div>`;
+      }).join("");
+    }
+    /* Detailed: in two columns when the stage has room, as the app splits it when it's taller
+       than the screen (hud.js cuts the sections like HUDLayout), scaled down to fit if needed */
+    const room = () => { const cs = getComputedStyle(stage); return stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); };
+    const colsFit = () => mode === "detailed" && room() >= 560;
+    let detailedGroups = null;
+    function fitCols() {
+      hud.style.setProperty("--pill-fit", "1");
+      hud.style.setProperty("--pill-fit", Math.min(1, room() / hud.firstElementChild.offsetWidth).toFixed(3));
+    }
+    function renderHud() {
+      let html = MODES[mode].tpl(), cols = false;
+      hud.classList.remove("is-pill", "is-cols");
+      if (colsFit()) {
+        if (!detailedGroups) {
+          hud.innerHTML = html;                                  // measured once, as a vertical card
+          detailedGroups = H.horizontalGroups("detailed", H.sectionHeights(hud), H.layoutWidth(2));
+        }
+        if (detailedGroups.length > 1) { html = H.tplDetailed({ groups: detailedGroups }); cols = true; }
+      }
+      hud.innerHTML = html;
+      hud.classList.toggle("is-pill", mode === "fps");
+      hud.classList.toggle("is-cols", cols);
+      stage.classList.toggle("pill-mode", mode === "fps");
+      bind(hud);
+      update(hud);
+      if (mode === "fps") placeCallouts();
+      else if (cols) fitCols();
+      renderReadings();
+    }
+
+    function setHighlight(id) {
+      if (hl === id) return;
+      hl = id;
+      hud.classList.toggle("has-hl", !!id);
+      $$("[data-sec]", hud).forEach((s) => s.classList.toggle("hl", s.dataset.sec === id));
+      list.classList.toggle("has-hl", !!id);
+      $$("li", list).forEach((li) => li.classList.toggle("active", li.dataset.sec === id));
+    }
+    function pin(id) {
+      pinned = id;
+      $$(".r-btn", list).forEach((b) => b.setAttribute("aria-pressed", String(b.parentNode.dataset.sec === id)));
+      setHighlight(id);
+    }
+    const rest = () => setHighlight(pinned);
+    hud.addEventListener("pointerover", (e) => {
+      const s = e.target.closest("[data-sec]");
+      if (s && e.pointerType === "mouse") setHighlight(s.dataset.sec);
+    });
+    hud.addEventListener("pointerleave", rest);
+    hud.addEventListener("click", (e) => {
+      const s = e.target.closest("[data-sec]");
+      if (s) pin(pinned === s.dataset.sec ? null : s.dataset.sec);
+    });
+    list.addEventListener("pointerover", (e) => {
+      const li = e.target.closest("li");
+      if (li && e.pointerType === "mouse") setHighlight(li.dataset.sec);
+    });
+    list.addEventListener("pointerleave", rest);
+    list.addEventListener("click", (e) => {
+      const li = e.target.closest("li");
+      if (li) pin(pinned === li.dataset.sec ? null : li.dataset.sec);
+    });
+    list.addEventListener("focusin", (e) => { const li = e.target.closest("li"); if (li) setHighlight(li.dataset.sec); });
+    list.addEventListener("focusout", (e) => { if (!list.contains(e.relatedTarget)) rest(); });
+
+    async function setMode(next) {
+      const token = ++switching;
+      mode = next;
+      pinned = null;
+      setHighlight(null);
+      const animate = !lite() && !reduce && typeof hud.animate === "function";
+      if (animate) {
+        await Promise.all([
+          hud.animate([{ opacity: 1 }, { opacity: 0, transform: "translate3d(0, 10px, 0) scale(.985)" }], { duration: 160, easing: EASE, fill: "forwards" }).finished,
+          side.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: EASE, fill: "forwards" }).finished
+        ]).catch(() => {});
+        if (token !== switching) return;
+      }
+      renderHud();
+      if (animate) {
+        hud.getAnimations().forEach((a) => a.cancel());
+        side.getAnimations().forEach((a) => a.cancel());
+        hud.animate([{ opacity: 0, transform: "translate3d(0, -6px, 0) scale(.99)" }, { opacity: 1, transform: "none" }], { duration: 520, easing: EASE_OUT });
+        side.animate([{ opacity: 0, transform: "translate3d(0, 10px, 0)" }, { opacity: 1, transform: "none" }], { duration: 520, easing: EASE_OUT });
+      }
+    }
+    function selectTab(next, focus) {
+      const i = tabs.findIndex((t) => t.dataset.mode === next);
+      if (i < 0) return;
+      if (focus) tabs[i].focus();
+      if (next === mode) return;
+      tabs.forEach((t, j) => { t.setAttribute("aria-selected", String(j === i)); t.tabIndex = j === i ? 0 : -1; });
+      tablist.style.setProperty("--tab-i", String(i));
+      panel.setAttribute("aria-labelledby", tabs[i].id);
+      syncMenu(next);
+      setMode(next);
+    }
+    tabs.forEach((t) => t.addEventListener("click", () => selectTab(t.dataset.mode)));
+    tablist.addEventListener("keydown", (e) => {
+      const i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      const j = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+      if (j === undefined) return;
+      e.preventDefault();
+      selectTab(tabs[j].dataset.mode, true);
+    });
+
+    /* ---------- RedLine's menu-bar menu, in the app's order (RedLineApp.swift) ---------- */
+    const ROWS = [
+      ["Open RedLine", "⌘O"], "-", ["Show HUD", "⇧⌘H", "hud"], "-",
+      ["FPS", "⌘1", "fps"], ["Balanced", "⌘2", "balanced"], ["Detailed", "⌘3", "detailed"], "-",
+      ["Layout · Vertical", "", "", "sub"], ["Show In · Every App", "", "", "sub"], ["Position · Top Right", "", "", "sub"], ["Size · 100%", "", "", "sub"], "-",
+      ["Fans · Automatic", "", "", "sub"], "-", ["M5 Pro · 24 GB", "", "", "dim"], "-",
+      ["Check for Updates…"], ["Quit RedLine", "⌘Q"]
+    ];
+    const mbMenu = document.createElement("div");
+    mbMenu.className = "mb-menu";
+    mbMenu.id = "mb-menu";
+    mbMenu.hidden = true;
+    mbMenu.innerHTML = ROWS.map((r) => {
+      if (r === "-") return "<hr>";
+      const [label, keys, act, kind] = r;
+      const kbd = keys ? `<kbd>${keys}</kbd>` : "";
+      if (act === "hud") return `<button class="mm-row" type="button" data-mm="hud" aria-pressed="true">${label}${kbd}</button>`;
+      if (act) return `<button class="mm-row" type="button" data-mm-mode="${act}" aria-pressed="${act === mode}">${label}${kbd}</button>`;
+      return `<div class="mm-row${kind ? ` ${kind}` : ""}">${label}${kbd}</div>`;
+    }).join("");
+    menubar.appendChild(mbMenu);
+    mbItem.setAttribute("aria-expanded", "false");
+    mbItem.setAttribute("aria-controls", "mb-menu");
+    mbItem.disabled = false; // off in the HTML, so it never shows as a dead button without scripts
+    track(menubar);
+
+    function syncMenu(m) { $$("[data-mm-mode]", mbMenu).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mmMode === m))); }
+    function openMenu(open, refocus) {
+      if (open === !mbMenu.hidden) return;
+      mbMenu.hidden = !open;
+      mbItem.setAttribute("aria-expanded", String(open));
+      if (open) { const b = $("button", mbMenu); if (b) b.focus({ preventScroll: true }); }
+      else if (refocus) mbItem.focus({ preventScroll: true });
+    }
+    mbItem.addEventListener("click", () => openMenu(mbMenu.hidden, false));
+    mbMenu.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.mm === "hud") {
+        hudOn = !hudOn;
+        b.setAttribute("aria-pressed", String(hudOn));
+        hud.classList.toggle("is-off", !hudOn);
+        legend.innerHTML = hudOn ? MODES[mode].legend.map((x) => LEGEND[x]).join("") : "";
+        if (!hudOn && !offNote) {
+          offNote = document.createElement("p");
+          offNote.className = "hud-off-note";
+          offNote.textContent = "HUD hidden. Choose Show HUD in the menu to bring it back.";
+          stage.appendChild(offNote);
+        }
+        if (offNote) offNote.hidden = hudOn;
+      } else if (b.dataset.mmMode) {
+        selectTab(b.dataset.mmMode);
+      }
+      openMenu(false, true);
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !mbMenu.hidden) { e.preventDefault(); openMenu(false, true); } });
+    document.addEventListener("pointerdown", (e) => { if (!mbMenu.hidden && !menubar.contains(e.target)) openMenu(false, false); });
+    menubar.addEventListener("focusout", (e) => { if (!mbMenu.hidden && e.relatedTarget && !menubar.contains(e.relatedTarget)) openMenu(false, false); });
+
+    renderHud();
+    track(hud);
+
+    // One simulated reading every hud.js tick (2 s with Reduce Motion), only while a HUD shows
+    H.startDemo(() => { shown.forEach((n) => { if (n !== hud || hudOn) update(n); }); });
+    if (H.setIdle) { idleSubs.push(() => H.setIdle(idle)); H.setIdle(idle); }
+
+    return () => {
+      fitWidth(heroPill);
+      fitWidth(tilePill);
+      if (mode === "fps") placeCallouts();
+      else if (mode === "detailed") { if (colsFit() !== hud.classList.contains("is-cols")) renderHud(); else if (colsFit()) fitCols(); }
+      [hud, heroHud].forEach((n) => { const b = n && bindings.get(n); if (b) measureGraphs(b); });
+    };
   }
 
-  const onResize = perFrame(() => {
-    measureDoc();
-    [el.heroHud, el.heroPill, el.modesHud].forEach((r) => {
-      const b = bindings.get(r);
-      if (b) { measureGraphs(b); b.graphs.forEach(drawGraph); }
-    });
-    moveIndicator(false);
-    placeNavInd();
-    if (mode === "fps") placeCallouts();
-  });
-  addEventListener("resize", onResize, { passive: true });
-  if ("ResizeObserver" in window) new ResizeObserver(measureDoc).observe(document.body);
-
   /* =========================================================
-     14. Start
+     9. Donations. Off (the card says donations open soon) until config.js names a provider
+        with a link that can take money. Stripe TEST links never count. The money never
+        touches this site: the button opens the provider's own checkout.
      ========================================================= */
-  $("#year").textContent = new Date().getFullYear();
-  el.heroHud.innerHTML = tplHero();
-  el.heroPill.innerHTML = tplPill(true);
-  bind(el.heroHud); bind(el.heroPill); bind(el.menubar);
-  update(el.menubar);
-  update(el.heroHud); update(el.heroPill);
-  setMode("balanced", false);
-  measureDoc();
-  onScroll();
-  setInterval(readingsTick, reduce ? 2000 : TICK);
+  (function donations() {
+    const card = $("#donate"), msg = $("#donate-msg");
+    if (!card || !msg) return;
+    const D = CONFIG.donations || {};
+    const provider = String(D.provider || "").toLowerCase();
+    const CURRENCY = /^[A-Za-z]{3}$/.test(String(D.currency || "")) ? String(D.currency).toUpperCase() : "EUR";
+    const MIN = 1, MAX = 10000;
+    const money = (n) => {
+      try { return new Intl.NumberFormat("en", { style: "currency", currency: CURRENCY, maximumFractionDigits: 0 }).format(n); }
+      catch (err) { return `${n} ${CURRENCY}`; }
+    };
+    const isLink = (u) => typeof u === "string" && /^https:\/\/\S+$/.test(u.trim()) && !/\/test_/i.test(u);
+    const handle = (s) => String(s || "").trim().replace(/^@/, "").replace(/^https?:\/\/[^/]+\//i, "").replace(/^paypalme\//i, "").split(/[/?#]/)[0];
+    const checkout = (amount, custom) => {
+      if (provider === "stripe") {
+        const links = D.stripe || {};
+        if (!custom && isLink(links[amount])) return { url: links[amount].trim(), note: "Opening secure checkout…" };
+        if (isLink(links.other)) return { url: links.other.trim(), note: `Opening secure checkout. Enter ${money(amount)} there.` };
+        return null;
+      }
+      if (provider === "paypal" && handle(D.paypal)) return { url: `https://paypal.me/${encodeURIComponent(handle(D.paypal))}/${amount}${CURRENCY}`, note: "Opening PayPal…" };
+      if (provider === "kofi" && handle(D.kofi)) return { url: `https://ko-fi.com/${encodeURIComponent(handle(D.kofi))}`, note: `Opening Ko-fi. Choose ${money(amount)} there.` };
+      return null;
+    };
+    const AMOUNTS = (Array.isArray(D.amounts) ? D.amounts : [3, 5, 10, 25]).map(Number).filter((n) => Number.isInteger(n) && n >= MIN && n <= MAX);
+    if (!AMOUNTS.length || !AMOUNTS.some((a) => checkout(a, false))) return;
 
-  // Entrance: wait briefly for fonts so text doesn't jump, never longer than 450 ms
-  let started = false;
-  const ready = () => {
-    if (started) return;
-    started = true;
-    root.classList.add("ready");
-    requestAnimationFrame(startReveals);
-    setTimeout(thankYou, reduce ? 0 : 600);
-    moveIndicator(false);
-    placeNavInd();
-  };
-  if (document.fonts && document.fonts.ready) {
-    Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 450))]).then(ready);
-  } else ready();
+    const symbol = (() => {
+      try { return new Intl.NumberFormat("en", { style: "currency", currency: CURRENCY }).formatToParts(0).find((p) => p.type === "currency").value; }
+      catch (err) { return CURRENCY; }
+    })();
+    const start = Math.min(1, AMOUNTS.length - 1);
+    const form = document.createElement("form");
+    form.className = "donate-form";
+    form.noValidate = true;
+    form.innerHTML = `<fieldset class="chips"><legend class="sr-only">Donation amount</legend>${AMOUNTS.map((a, i) =>
+      `<label class="chip"><input type="radio" name="amount" value="${a}"${i === start ? " checked" : ""}><span>${money(a)}</span></label>`).join("")}` +
+      `<label class="chip-other"><span aria-hidden="true">${symbol}</span><input type="number" name="other" min="${MIN}" max="${MAX}" step="1" inputmode="numeric" placeholder="Other" aria-label="Other amount"></label></fieldset>` +
+      `<button class="btn btn-light btn-block" type="submit">Donate ${money(AMOUNTS[start])}</button>`;
+    msg.before(form);
+    const restMsg = "Payments go through the provider's own secure page.";
+    msg.textContent = restMsg;
+    const other = $('input[name="other"]', form), otherWrap = $(".chip-other", form), button = $('button[type="submit"]', form);
+    let amount = AMOUNTS[start], custom = false;
+    const say = (text, bad) => { msg.textContent = text; msg.classList.toggle("err", !!bad); };
+    form.addEventListener("change", (e) => {
+      if (e.target.name !== "amount") return;
+      amount = +e.target.value; custom = false;
+      other.value = ""; otherWrap.classList.remove("on", "invalid");
+      button.textContent = `Donate ${money(amount)}`; say(restMsg);
+    });
+    other.addEventListener("input", () => {
+      $$('input[name="amount"]', form).forEach((r) => { r.checked = false; });
+      amount = Math.floor(parseFloat(other.value) || 0); custom = true;
+      otherWrap.classList.add("on"); otherWrap.classList.remove("invalid");
+      button.textContent = amount >= MIN ? `Donate ${money(amount)}` : "Donate"; say(restMsg);
+    });
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!(amount >= MIN && amount <= MAX)) {
+        otherWrap.classList.add("invalid");
+        say(`Enter an amount from ${money(MIN)} to ${money(MAX)}.`, true);
+        other.focus();
+        return;
+      }
+      const c = checkout(amount, custom);
+      if (!c) { say("Donations open soon. Thank you for wanting to help."); return; }
+      say(c.note);
+      const win = window.open(c.url, "_blank");
+      if (win) win.opener = null;                   // the checkout page can't reach back into this one
+      else location.href = c.url;                   // pop-up blocked: go there in this tab
+    });
+  })();
+
+  /* ---------- Resizing: the nav indicator, the capsule's fit, graph widths ---------- */
+  let resizeQueued = false;
+  addEventListener("resize", () => {
+    if (resizeQueued) return;
+    resizeQueued = true;
+    requestAnimationFrame(() => {
+      resizeQueued = false;
+      if (current) placeInd(current, false);
+      if (onResizeHome) onResizeHome();
+    });
+  }, { passive: true });
+
+  window.RedLineSite = Object.freeze({ reveal, copy, release: releaseValue });
 })();

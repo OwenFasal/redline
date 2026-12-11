@@ -1,0 +1,197 @@
+/* =========================================================
+   RedLine website: the HUD component
+   The card (.hud), the FPS capsule (.hud-pill) and their parts,
+   wherever they're placed; js/hud.js builds them. They are the spec
+   the app copies (HUDViews.swift, HUDParts.swift): sizes are the
+   app's points. Colours, fonts and timings come from css/tokens.css
+   (--rl-color-hud-*, --rl-motion-hud-*). Placement on the page and
+   the Modes stage's highlights, callouts and larger capsule are in
+   css/styles.css.
+   ========================================================= */
+
+/* ---------- HUD component ---------- */
+.hud {
+  background: var(--rl-color-hud-fill, rgba(12, 12, 13, 0.94));
+  border: 1px solid var(--rl-color-hud-border, #2a2a2d);
+  border-radius: 18px;
+  padding: 14px 16px;
+  color: var(--rl-color-hud-value, #fafafa);
+  font-family: var(--rl-font-sans, "Inter", "Helvetica Neue", "Arial", sans-serif);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 1px 0 var(--rl-color-hud-inset, rgba(255, 255, 255, 0.05)), 0 30px 60px var(--rl-color-hud-shadow, rgba(0, 0, 0, 0.45));
+}
+.hud .k { color: var(--rl-color-hud-label, #8a8a8d); }
+.hud .m { color: var(--rl-color-hud-muted, #5e5e62); }
+.hud .v { color: var(--rl-color-hud-value, #fafafa); }
+.hud .r { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 2px 0; }
+.hud .small { font-size: 11px; }
+/* Units sit a step quieter than the numbers, so values read at a glance */
+.hud .u, .menubar .u { font-style: normal; font-size: .84em; color: var(--rl-color-hud-muted, #5e5e62); margin-left: 1px; letter-spacing: 0; }
+.hud .g {
+  display: grid; grid-template-columns: 1fr 58px 46px 40px;
+  align-items: baseline; text-align: right; padding: 2px 0;
+}
+.hud .g > :first-child { text-align: left; color: var(--rl-color-hud-label, #8a8a8d); }
+.hud .sec {
+  position: relative; z-index: 0;                     /* holds the highlight layer below its text */
+  margin: 6px -8px 0; padding: 8px 8px 6px;
+  border-top: 1px solid var(--rl-color-hud-section-line, #1f1f22);
+  border-radius: 10px;
+  transition: opacity .4s var(--rl-ease-standard, cubic-bezier(0.22, 1, 0.36, 1)), transform .5s var(--rl-ease-emphasized, cubic-bezier(0.16, 1, 0.3, 1));   /* the highlight itself is ::before */
+}
+.hud .sec:first-child { margin-top: -4px; border-top-color: transparent; }
+/* A highlight layer for pointing at a section (or a part of the capsule). It stays hidden here;
+   the Modes stage shows it with opacity (styles.css: .sec.hl::before, .pp.hl::before), so the
+   highlight fades without repainting the section. */
+.hud .sec::before, .hud-pill .pp::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  border-radius: inherit; pointer-events: none;
+  background: rgba(255, 255, 255, .07); box-shadow: 0 0 0 1px rgba(255, 255, 255, .28);
+  opacity: 0; transition: opacity .35s var(--rl-ease-standard, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.hud-pill .pp::before { background: rgba(255, 255, 255, .1); box-shadow: 0 0 0 1px rgba(255, 255, 255, .32); }
+.hud .h { font-size: 10.5px; letter-spacing: .16em; color: var(--rl-color-hud-muted, #5e5e62); margin-bottom: 4px; }
+.hud .bar { height: 3px; background: var(--rl-color-hud-bar-track, #232326); border-radius: 2px; position: relative; margin: 3px 0 5px; }
+.hud .bar i {
+  display: block; height: 100%; width: 100%;
+  background: var(--rl-color-hud-value, #fafafa); border-radius: 2px;
+  transform-origin: 0 50%; transform: scaleX(0);
+  will-change: transform;                             /* its own layer: the glide runs on the GPU, no repaint */
+  transition: transform var(--rl-motion-hud-glide, 80ms) var(--rl-motion-hud-curve, cubic-bezier(0, 0, 0.58, 1));   /* the app's glide (80 ms) */
+}
+.hud .bar b { position: absolute; left: 88%; top: -2px; width: 1.5px; height: 7px; background: var(--rl-color-hud-value, #fafafa); }
+.hud .big { font-size: 40px; font-weight: 200; line-height: 1; letter-spacing: -0.02em; }
+.hud .state {
+  display: inline-block; padding: 0 7px; border-radius: 999px;
+  border: 1px solid var(--rl-color-hud-state-line, #333336); font-size: 10.5px; line-height: 16px; color: var(--rl-color-hud-state-text, #d0d0d2);
+}
+
+/* FPS header: big number + a 2×2 block of stats */
+.fps-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 2px; }
+.fps-head .stats { display: grid; grid-template-columns: auto auto; gap: 1px 12px; text-align: right; line-height: 1.5; }
+.fps-head .stats.one { grid-template-columns: auto; }
+.fps-head .stats .k { margin-right: 3px; }
+
+/* Graphs: drawn once per new point, then slid sideways on the GPU */
+.graph { position: relative; padding-right: 26px; margin: 8px 0 2px; }
+.graph .ax { position: absolute; right: 0; font-size: 9.5px; line-height: 12px; color: var(--rl-color-hud-muted, #5e5e62); }
+.gwrap { position: relative; overflow: hidden; }
+.gwrap svg { position: absolute; left: 0; top: 0; height: 100%; will-change: transform; }
+.gwrap[data-graph="fps"] { height: 52px; }
+.gwrap[data-graph="fps"]::before {     /* refresh target */
+  content: ""; position: absolute; left: 0; right: 0; top: 8px;
+  border-top: 1px dashed var(--rl-color-hud-target-dash, #3d3d41);
+}
+.gwrap[data-graph="fps"]::after {      /* half the target */
+  content: ""; position: absolute; left: 0; right: 0; top: 28px;
+  border-top: 1px dotted var(--rl-color-hud-half-dot, #26262a);
+}
+.axis-x { display: flex; justify-content: space-between; padding-right: 26px; font-size: 10px; color: var(--rl-color-hud-muted, #5e5e62); }
+.gwrap[data-graph="mem"] { height: 26px; margin: 4px 0 2px; border-bottom: 1px solid var(--rl-color-hud-bar-track, #232326); }
+.gwrap[data-graph="spark"] { width: 64px; height: 20px; }
+.gwrap[data-graph="spark"]::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 4px;
+  border-top: 1px dashed var(--rl-color-hud-target-dash, #3d3d41);
+}
+
+/* Per-core load meters */
+.core-row { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 2px 0; }
+.core-row > span:nth-child(2) { text-align: right; min-width: 52px; }
+.cores { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.cores i { position: relative; width: 4px; height: 12px; border-radius: 1px; background: var(--rl-color-hud-meter-track, #202023); overflow: hidden; }
+.cores b {
+  /* Steps to each reading like a hardware meter. Gliding the 15 meters as well doubled the
+     main thread's time per second with Detailed on screen (headless Chrome, 2026-12-11). */
+  position: absolute; inset: 0; background: var(--rl-color-hud-value, #fafafa);
+  transform-origin: 50% 100%; transform: scaleY(0);
+}
+
+/* Whole-chip power split: CPU, GPU, Neural Engine */
+.stack { position: relative; height: 4px; margin: 6px 0 5px; border-radius: 2px; background: var(--rl-color-hud-meter-track, #202023); overflow: hidden; }
+.stack i {
+  position: absolute; inset: 0;
+  transform-origin: 0 50%; transform: scaleX(0);
+  will-change: transform;
+  transition: transform var(--rl-motion-hud-glide, 80ms) var(--rl-motion-hud-curve, cubic-bezier(0, 0, 0.58, 1));
+}
+.stack i:nth-child(1), .stack-legend .sw1 { background: var(--rl-color-hud-share-cpu, #fafafa); }
+.stack i:nth-child(2), .stack-legend .sw2 { background: var(--rl-color-hud-share-gpu, #8e8e93); }
+.stack i:nth-child(3), .stack-legend .sw3 { background: var(--rl-color-hud-share-ane, #4a4a4f); }
+.stack-legend { display: flex; gap: 12px; font-size: 10.5px; color: var(--rl-color-hud-label, #8a8a8d); }
+.stack-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.stack-legend i { width: 7px; height: 7px; border-radius: 2px; }
+
+/* Fans with numbered badges */
+.fan { display: grid; grid-template-columns: 16px 1fr 74px; gap: 10px; align-items: center; padding: 3px 0; }
+.fan .bar { margin: 0; }
+.fan > span:last-child { text-align: right; }
+.fan-id {
+  width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--rl-color-hud-badge-line, #3a3a3d);
+  display: grid; place-items: center; font-size: 9.5px; color: var(--rl-color-hud-badge-text, #c8c8ca);
+}
+
+/* Battery, drawn like the macOS menu-bar battery: soft case, slim nub, solid level */
+.batt-row { display: inline-flex; align-items: center; }
+.batt { flex: none; width: 25px; height: 12px; margin: 0 5px 0 8px; overflow: visible; }
+.batt-case { fill: none; stroke: var(--rl-color-hud-battery-case, rgba(250, 250, 250, 0.42)); stroke-width: 1; }
+.batt-nub { fill: var(--rl-color-hud-battery-case, rgba(250, 250, 250, 0.42)); }
+.batt-lvl { fill: var(--rl-color-hud-value, #fafafa); }
+
+.io { display: flex; justify-content: space-between; padding: 2px 0; }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; }
+.kv > :nth-child(even) { text-align: right; }
+.thermal-row { display: flex; align-items: center; gap: 14px; padding: 2px 0; }
+.th-val { font-size: 16px; font-weight: 300; }
+/* The gauge's needle is drawn pointing up and turned about the hub (48, 66). It steps: the heat
+   moves it a degree or so a reading, and an SVG transform that glides costs a layout every frame. */
+.hud [data-gauge] .needle { transform-box: fill-box; transform-origin: 50% 100%; }
+.app-name { color: var(--rl-color-hud-value, #fafafa); font-weight: 500; }
+
+/* Horizontal layout (HUDLayout): the sections in columns of 312 px, 8 + hairline + 8 apart */
+.hud.hud-h { display: flex; align-items: stretch; width: max-content; padding: 14px 8px; }
+.hud-col { flex: none; width: 312px; }
+.hud-col + .hud-col { position: relative; margin-left: 17px; }
+.hud-col + .hud-col::after {
+  content: ""; position: absolute; left: -9px; top: 10px; bottom: 10px; width: 1px;
+  background: var(--rl-color-hud-section-line, #1f1f22);
+}
+.hud-h .sec { margin-left: 0; margin-right: 0; }
+
+/* FPS mode capsule */
+.hud-pill {
+  display: inline-flex; align-items: center; gap: 12px;
+  border-radius: 999px;
+  padding: 8px 14px 8px 12px;
+}
+.hud-pill .big { font-size: 22px; }
+/* Room for the widest numbers (3-digit fps, 100%), so the capsule doesn't twitch (PillHUD) */
+.hud-pill .big, .hud-pill [data-k="cpuL"], .hud-pill [data-k="gpuL"] { display: inline-block; text-align: right; }
+.hud-pill .big::before, .hud-pill [data-k="cpuL"]::before, .hud-pill [data-k="gpuL"]::before {
+  /* an invisible line of the widest value, as wide as the real digits (ch is a plain 0, not a
+     tabular one); no height and no clipping, so the baselines stay where they were */
+  content: "100"; display: block; height: 0; visibility: hidden;
+}
+.hud-pill .big::before { content: "000"; }
+.hud-pill .div { width: 1px; height: 18px; background: var(--rl-color-hud-border, #2a2a2d); }
+.hud-pill .pp {
+  position: relative; z-index: 0;
+  display: inline-flex; align-items: baseline; gap: 4px;
+  padding: 4px 6px; margin: -4px -6px; border-radius: 9px;
+  transition: opacity .4s var(--rl-ease-standard, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.hud-pill .pp[data-sec="hitch"] { align-items: center; }
+.hitch-badge {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px;
+  border-radius: 999px; background: var(--rl-color-hud-value, #fafafa); color: var(--rl-color-hud-ink, #0b0b0c); font-size: 11px; font-weight: 500;
+}
+.hud-pill.compact { gap: 10px; }
+
+/* Reduced motion: the readings arrive every 2 s and jump; highlights only fade */
+@media (prefers-reduced-motion: reduce) {
+  .hud .bar i, .hud .stack i { transition: none; }
+  .hud .sec, .hud-pill .pp { transition: opacity .2s var(--rl-ease-standard, cubic-bezier(0.22, 1, 0.36, 1)); }
+  .hud .sec::before, .hud-pill .pp::before { transition-duration: .2s; }
+}

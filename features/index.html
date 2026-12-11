@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Features · RedLine</title>
+  <meta name="description" content="Everything RedLine 2.0 does on a Mac with Apple silicon: a HUD over any game, the frame rate, every sensor, energy cost, fan control, benchmarks, a careful cleaner, menu-bar readings and shortcuts.">
+  <link rel="canonical" href="https://owenfasal.github.io/redline/features/">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RedLine">
+  <meta property="og:title" content="Features · RedLine">
+  <meta property="og:description" content="Everything RedLine 2.0 does on a Mac with Apple silicon: a HUD over any game, the frame rate, every sensor, energy cost, fan control, benchmarks, a careful cleaner, menu-bar readings and shortcuts.">
+  <meta property="og:url" content="https://owenfasal.github.io/redline/features/">
+  <meta property="og:image" content="https://owenfasal.github.io/redline/assets/og/redline-og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The RedLine HUD over the RedLine window on a Mac">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400&family=Inter:wght@200;300;400;500&display=swap">
+  <link rel="stylesheet" href="../css/tokens.css?v=20261211">
+  <link rel="stylesheet" href="../css/styles.css?v=20261211">
+  <link rel="stylesheet" href="../css/pages.css?v=20261211">
+  <!-- head:script -->
+  <script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{},r=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;d.classList.add("js");if(r||c.saveData===true||(n.hardwareConcurrency>0&&n.hardwareConcurrency<=4)||(n.deviceMemory>0&&n.deviceMemory<=4))d.classList.add("lite");setTimeout(function(){if(!window.__redline)d.classList.remove("js")},2500);addEventListener("pagereveal",function(e){if(e.viewTransition&&d.classList.contains("lite"))e.viewTransition.skipTransition()})})();</script>
+</head>
+<body>
+<!-- nav:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <a href="../" class="nav-brand" aria-label="RedLine home">
+    <img src="../assets/logo-icon.svg" alt="" width="34" height="34">
+    <span>RedLine</span>
+  </a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="../features/" aria-current="page">Features</a>
+    <a href="../changelog/">What's new</a>
+    <a href="../docs/">Docs</a>
+    <a href="../docs/#support">Support</a>
+    <span class="nav-ind" aria-hidden="true"></span>
+  </nav>
+  <div class="nav-actions">
+    <a href="../#donate" class="nav-donate">Donate</a>
+    <a href="../download/" class="btn btn-light btn-sm">Download</a>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+<div class="menu" id="menu" aria-hidden="true" inert>
+  <a href="../features/" aria-current="page">Features</a>
+  <a href="../changelog/">What's new</a>
+  <a href="../docs/">Docs</a>
+  <a href="../docs/#support">Support</a>
+  <a href="../#maker">About</a>
+  <div class="menu-cta">
+    <a href="../download/" class="btn btn-light">Download</a>
+    <a href="../#donate" class="btn btn-ghost">Donate</a>
+  </div>
+</div>
+<!-- nav:end -->
+<div class="progress" aria-hidden="true"></div>
+
+<main id="main" class="pg pg-features">
+
+  <header class="pg-header">
+    <div class="pg-gauge" aria-hidden="true"><svg viewBox="0 0 200 105" fill="none" stroke="currentColor"><path d="M10 100a90 90 0 0 1 180 0" stroke-width="1"/><path d="M28 100a72 72 0 0 1 144 0" stroke-width=".6" stroke-dasharray="1 5.2"/><path d="M100 100 163 45" stroke-width="2.2" stroke-linecap="round"/><circle cx="100" cy="100" r="4" fill="currentColor" stroke="none"/></svg></div>
+    <div class="pg-wrap">
+      <p class="pg-eyebrow">Features</p>
+      <h1>Everything RedLine <em>does.</em></h1>
+      <p class="pg-lede">A small HUD that stays over any game or app, and a window with live readings, fan control, benchmarks and a careful cleaner. Everything on this page is in RedLine 2.0 for Mac, the version you can download today, unless it says Planned.</p>
+      <div class="pg-header-actions">
+        <a class="btn btn-light" href="https://github.com/OwenFasal/redline/releases/latest/download/Redline.dmg" data-release-href="mac.url" data-os-download data-os-alt-href="../download/" data-os-alt-label="Download options">Download for Mac</a>
+        <a class="btn btn-ghost" href="../changelog/#v2-0-0">What's new in 2.0</a>
+      </div>
+      <p class="pg-header-meta">Version <span class="num" data-release="mac.versionShort">2.0</span> · <span data-release="mac.requires">macOS 14 or later · Apple silicon</span> · Free</p>
+      <div class="pg-legend">
+        <span><span class="badge badge-new">New in 2.0</span> Added in RedLine 2.0</span>
+        <span><span class="badge badge-planned">Planned</span> Not in the app yet. Plans can change.</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="pg-subnav-holder" id="pg-subnav-holder">
+    <nav class="pg-subnav" aria-label="Features on this page">
+      <div class="pg-subnav-inner">
+        <a href="#hud">HUD</a>
+        <a href="#fps">Frame rate</a>
+        <a href="#readings">Readings</a>
+        <a href="#energy">Energy</a>
+        <a href="#fans">Fans</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#clean">Clean</a>
+        <a href="#window">Window</a>
+        <a href="#menu-bar">Menu bar</a>
+        <a href="#shortcuts">Shortcuts</a>
+        <a href="#account">Account</a>
+        <a href="#updates">Updates</a>
+        <a href="#more">More</a>
+        <a href="#planned">Planned</a>
+        <span class="pg-subnav-ind" aria-hidden="true"></span>
+      </div>
+    </nav>
+  </div>
+
+  <!-- The HUD -->
+  <section class="pg-band" id="hud" aria-labelledby="hud-h">
+    <div class="pg-wrap">
+      <div class="pg-split">
+        <div class="pg-copy" data-reveal>
+          <p class="pg-eyebrow">The HUD</p>
+          <h2 class="pg-h2" id="hud-h">Over everything, <em>never in the way.</em></h2>
+          <p class="pg-lede">A floating card that stays above every app and Space, fullscreen games included, even games that take over the display. Clicks go straight through it, and it hides itself while the screen is locked.</p>
+          <ul class="pg-points">
+            <li><strong>Three modes.</strong> FPS: one capsule with the frame rate, CPU and GPU use, and hitches. Balanced: frames, the CPU and GPU with their clocks, cores and temperatures, power, cost, memory, fans and battery. Detailed: everything in Balanced, plus the app in front, the hottest sensor, storage and the system.</li>
+            <li><strong>Vertical or horizontal.</strong> Horizontal sets the sections side by side in as many columns as fit: a strip for the top or bottom edge.</li>
+            <li><strong>Anywhere on the screen.</strong> Nine spots, or drag it: on the HUD page's little screen, or over your game with Move on Screen. It snaps to the corners, the middle of each edge and the center.</li>
+            <li><strong>Any size from 50 to 150%</strong>, in 5% steps: <kbd>⌘=</kbd> larger, <kbd>⌘−</kbd> smaller, <kbd>⌘0</kbd> actual size.</li>
+            <li><strong>Two columns by itself</strong> when a mode is taller than the screen.</li>
+            <li><strong>Only in one app.</strong> Keep it to your game: it shows only while that app is in front, inside its window.</li>
+          </ul>
+        </div>
+        <figure class="pg-shot" data-reveal style="--i:1">
+          <div class="pg-shot-frame">
+            <img src="../assets/screens/mac-hud@1x.jpg" srcset="../assets/screens/mac-hud@1x.jpg 1x, ../assets/screens/mac-hud@2x.jpg 2x" width="560" height="482" loading="lazy" decoding="async" alt="RedLine's HUD page: the Show the HUD switch, the three modes with their shortcuts, the layout, and a live preview of the Balanced HUD">
+          </div>
+          <figcaption>The HUD page in RedLine 2.0, with its live preview.</figcaption>
+        </figure>
+      </div>
+
+      <figure class="pg-shot pg-gap" data-reveal>
+        <div class="pg-shot-frame pg-shot-bare">
+          <img src="../assets/screens/hud-horizontal@2x.png" width="1345" height="285" loading="lazy" decoding="async" alt="The Balanced HUD in its horizontal layout, in four columns: frame rate and GPU; CPU and power; energy cost and memory; fans and battery">
+        </div>
+        <figcaption>The horizontal Balanced HUD, rendered by RedLine for a 14-inch MacBook Pro's screen width. Real readings from the Mac that made the picture.</figcaption>
+      </figure>
+
+      <div class="pg-split pg-split-narrow-media pg-gap">
+        <div class="pg-grid">
+          <article class="pg-card pg-card-hover" data-reveal>
+            <h3>See-through <span class="badge badge-new">New in 2.0</span></h3>
+            <p>Background opacity from 0 to 100%, with a faint halo that keeps the labels readable. New in 2.0: below 100% the text is brighter, and below 60% each line gets a dark band behind it, so it reads over bright scenes.</p>
+          </article>
+          <article class="pg-card pg-card-hover" data-reveal style="--i:1">
+            <h3>The screen you choose <span class="badge badge-new">New in 2.0</span></h3>
+            <p>With more than one display, pick the one the HUD shows on, on the HUD page or in the menu bar's menu. Its frame rate follows that screen.</p>
+          </article>
+          <article class="pg-card pg-card-hover" data-reveal style="--i:2">
+            <h3>Lighter when hidden <span class="badge badge-new">New in 2.0</span></h3>
+            <p>A HUD that's switched off, or kept to a game that isn't in front, no longer redraws behind the scenes.</p>
+          </article>
+        </div>
+        <figure class="pg-shot" data-reveal style="--i:1">
+          <div class="pg-shot-frame pg-shot-narrow">
+            <img src="../assets/screens/mac-hud-see-through@1x.jpg" srcset="../assets/screens/mac-hud-see-through@1x.jpg 1x, ../assets/screens/mac-hud-see-through@2x.jpg 2x" width="310" height="735" loading="lazy" decoding="async" alt="The HUD preview at 35% background opacity over a bright backdrop: brighter text, with a dark band behind each line">
+          </div>
+          <figcaption>The HUD at 35% opacity over the preview's Bright backdrop.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Frame rate -->
+  <section class="pg-band pg-band-seam" id="fps" aria-labelledby="fps-h">
+    <div class="pg-wrap">
+      <div class="pg-split pg-split-rev">
+        <div class="pg-copy" data-reveal>
+          <p class="pg-eyebrow">Frame rate</p>
+          <h2 class="pg-h2" id="fps-h">Counted from what <em>macOS draws.</em></h2>
+          <p class="pg-lede">FPS is the frame rate of the HUD's screen, counted from the frames macOS draws to it. In a game, that's the game's frame rate, up to the display's refresh rate. It shows in all three modes.</p>
+          <ul class="pg-points">
+            <li><strong>Average</strong> over the last 60 seconds, to one decimal.</li>
+            <li><strong>1% low</strong>: the frame rate of the slowest 1% of frames over the last 60 seconds.</li>
+            <li><strong>Hitches</strong>: frames that take more than twice the target frame time. They count while the screen draws at least 20 frames a second, and start again when the app in front changes.</li>
+            <li><strong>Its own glide left out.</strong> The HUD glides to each new value, and RedLine leaves those refreshes out when it counts, so the HUD doesn't add to the number.</li>
+          </ul>
+          <p class="pg-fine">On a still desktop the number drops towards zero: macOS only draws when something changes. Checked on a Mac: a background drawing 31–32 fps read 29–34, average 31.2.</p>
+        </div>
+        <div data-reveal style="--i:1">
+          <figure class="pg-shot">
+            <div class="pg-shot-frame pg-shot-bare pg-shot-glow">
+              <img src="../assets/screens/hud-fps@2x.png" width="334" height="66" loading="lazy" decoding="async" alt="The FPS capsule: the gauge, 21 fps, CPU 3%, GPU 0% and a hitch count of 8">
+            </div>
+            <figcaption>The FPS capsule, rendered by RedLine on a quiet desktop.</figcaption>
+          </figure>
+          <dl class="pg-stats">
+            <div><dt>Readings</dt><dd>4<small>a second</small></dd></div>
+            <div><dt>Glide</dt><dd>0.08<small>s</small></dd></div>
+            <div><dt>Average over</dt><dd>60<small>s</small></dd></div>
+            <div><dt>1% low over</dt><dd>60<small>s</small></dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Readings -->
+  <section class="pg-band" id="readings" data-rl-theme="light" aria-labelledby="readings-h">
+    <div class="pg-wrap">
+      <div class="pg-copy pg-intro" data-reveal>
+        <p class="pg-eyebrow">Readings</p>
+        <h2 class="pg-h2" id="readings-h">Every reading from <em>this Mac.</em></h2>
+        <p class="pg-lede">Read from the Mac's own counters and sensors, up to four times a second. When the Mac can't tell, RedLine shows "—", never a made-up value.</p>
+      </div>
+      <div class="pg-grid pg-grid-3">
+        <article class="pg-card" data-reveal>
+          <h3>CPU</h3>
+          <p>Load for every core, grouped with macOS's own names for them (on an M5 Pro, Super and Performance), and each group's clock speed.</p>
+          <p>On the window's Live page, the cores sit in groups the way the chip has them, each with its own clock. <span class="badge badge-new">New in 2.0</span></p>
+        </article>
+        <article class="pg-card" data-reveal style="--i:1">
+          <h3>GPU</h3>
+          <p>Load and clock speed, with the GPU's power and temperature.</p>
+        </article>
+        <article class="pg-card" data-reveal style="--i:2">
+          <h3>Power</h3>
+          <p>CPU, GPU and Neural Engine, the whole chip and the whole Mac. Checked against Apple's own counters over two stretches: CPU −0.1% and +0.9%, GPU −1.2% and −1.3%.</p>
+        </article>
+        <article class="pg-card" data-reveal>
+          <h3>Memory and storage</h3>
+          <p>Memory used the way Activity Monitor counts it, swap, and memory pressure with a graph. Free space on the startup disk, and its reads and writes per second.</p>
+        </article>
+        <article class="pg-card" data-reveal style="--i:1">
+          <h3>Heat</h3>
+          <p>CPU, GPU and battery temperatures, the hottest sensor, and macOS's thermal state: Nominal, Fair, Serious or Critical.</p>
+        </article>
+        <article class="pg-card" data-reveal style="--i:2">
+          <h3>Fans and battery</h3>
+          <p>Each fan's speed against its range, or "Passive · no fans" on a Mac without them. The battery's flow in and out, the adapter's watts, and the time to full or empty.</p>
+        </article>
+      </div>
+      <p class="pg-fine pg-gap" data-reveal>Detailed also shows the app in front: its memory, and its CPU and GPU time, helper processes included. The Neural Engine's power shows "—" for the first few minutes after launch.</p>
+    </div>
+  </section>
+
+  <!-- Energy -->
+  <section class="pg-band" id="energy" aria-labelledby="energy-h">
+    <div class="pg-wrap">
+      <div class="pg-split">
+        <div class="pg-copy" data-reveal>
+          <p class="pg-eyebrow">Energy cost</p>
+          <h2 class="pg-h2" id="energy-h">What your games <em>cost to run.</em></h2>
+          <p class="pg-lede">RedLine prices what the chip draws at your electricity price: per hour right now, for 100 hours of play, and for this session.</p>
+          <ul class="pg-points">
+            <li><strong>Energy history</strong> on the Live page: the whole Mac and the chip, hour by hour, in a month chart. Kept for 400 days, and counted only while RedLine runs. A damaged history file is now set aside instead of written over. <span class="badge badge-new">New in 2.0</span></li>
+            <li><strong>Price presets</strong> for 46 countries and 687 cities: pick a country, then a city, and the area's average household price, currency and place fill in. Or type your own price, in any currency.</li>
+            <li><strong>With their sources</strong>: Eurostat for Europe, the U.S. Energy Information Administration, Ofgem, Hydro-Québec's comparison for Canada, Australia's regulators, New Zealand's MBIE, Japan's regional utilities and Switzerland's ElCom.</li>
+          </ul>
+          <p class="pg-fine">Not covered yet: Northern Ireland, regional Queensland, and Kansai (Osaka) and Okinawa in Japan. Type your own price there.</p>
+        </div>
+        <figure class="pg-shot" data-reveal style="--i:1">
+          <div class="pg-shot-frame">
+            <img src="../assets/screens/mac-settings-energy@1x.jpg" srcset="../assets/screens/mac-settings-energy@1x.jpg 1x, ../assets/screens/mac-settings-energy@2x.jpg 2x" width="560" height="223" loading="lazy" decoding="async" alt="Settings, Energy cost: Spain and Seville picked, the Eurostat source line, and the price per kWh, currency and place filled in">
+          </div>
+          <figcaption>Settings → Energy cost, with the Seville preset.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fans -->
+  <section class="pg-band pg-band-seam" id="fans" aria-labelledby="fans-h">
+    <div class="pg-wrap">
+      <div class="pg-split pg-split-rev">
+        <div class="pg-copy" data-reveal>
+          <p class="pg-eyebrow">Fans and heat</p>
+          <h2 class="pg-h2" id="fans-h">Quiet, Half, Full, <em>or automatic.</em></h2>
+          <p class="pg-lede">Every fan's speed against its range, the temperatures with five-minute graphs, and every temperature sensor the Mac's System Management Controller has.</p>
+          <ul class="pg-points">
+            <li><strong>Manual speeds</strong> with a slider, or the presets Quiet, Half and Full, on the Fans page and in the menu bar.</li>
+            <li><strong>One password a session.</strong> macOS asks for it the first time you set a speed. Nothing is installed, and the fans go back to automatic when RedLine quits.</li>
+            <li><strong>A checked helper.</strong> Before it runs as administrator, the fan helper checks that it's starting RedLine's own, unaltered code. <span class="badge badge-new">New in 2.0</span></li>
+            <li><strong>No fans?</strong> A MacBook Air cools passively, and RedLine says so.</li>
+          </ul>
+          <p class="pg-fine">Tested live on a MacBook Pro with M5 Pro. More in the <a class="pg-link" href="../docs/#fans">docs</a>.</p>
+        </div>
+        <figure class="pg-shot" data-reveal style="--i:1">
+          <div class="pg-shot-frame">
+            <img src="../assets/screens/mac-fans@1x.jpg" srcset="../assets/screens/mac-fans@1x.jpg 1x, ../assets/screens/mac-fans@2x.jpg 2x" width="560" height="475" loading="lazy" decoding="async" alt="RedLine's Fans page: fan 1 on automatic at 2507 rpm, fan 2 on manual with a target of 3500 rpm and the Quiet, Half and Full presets, and the CPU, GPU, SSD, battery and hottest temperatures">
+          </div>
+          <figcaption>The Fans page. Fan 2 was set to manual for this picture.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Benchmarks -->
+  <section class="pg-band pg-band-seam" id="benchmarks" aria-labelledby="bench-h">
+    <div class="pg-wrap">
+      <div class="pg-copy pg-intro" data-reveal>
+        <p class="pg-eyebrow">Benchmarks</p>
+        <h2 class="pg-h2" id="bench-h">How fast is <em>this Mac?</em></h2>
+        <p class="pg-lede">RedLine's own tests, scored on Geekbench 7's scale so your Mac ranks against every Apple silicon chip. A full run takes about a minute; ▶ on a score runs just that kind.</p>
+      </div>
+      <div class="pg-grid pg-grid-3">
+        <article class="pg-card" data-reveal>
+          <h3>Single-Core and Multi-Core</h3>
+          <p>Nine everyday jobs: compression, route finding, text, JSON, ray tracing, a photo filter, n-body physics, sorting and searching records, and a bytecode interpreter. About 25 seconds each.</p>
+        </article>
+        <article class="pg-card" data-reveal style="--i:1">
+          <h3>Metal</h3>
+          <p>Five GPU tests: matrix multiply, blur, particles, edge detection with a histogram, and stereo matching. About 15 seconds.</p>
+        </article>
+        <article class="pg-card" data-reveal style="--i:2">
+          <h3>A fair run</h3>
+          <p>Before you start, RedLine says what would hold the scores back: running on battery, Low Power Mode, or other apps keeping the CPU or GPU busy.</p>
+        </article>
+      </div>
+      <div class="pg-split pg-split-top pg-gap">
+        <figure class="pg-shot" data-reveal>
+          <div class="pg-shot-frame">
+            <img src="../assets/screens/mac-benchmarks-compare@1x.jpg" srcset="../assets/screens/mac-benchmarks-compare@1x.jpg 1x, ../assets/screens/mac-benchmarks-compare@2x.jpg 2x" width="560" height="500" loading="lazy" decoding="async" alt="Compare: This Mac (an M5 Pro), an M4 Pro and an M6 side by side, with their CPU and GPU cores, Single-Core, Multi-Core and Metal scores, tier letters, and each one's difference from the first">
+          </div>
+          <figcaption>Compare before this Mac's first run, so This Mac shows its chip's Geekbench 7 average.</figcaption>
+        </figure>
+        <figure class="pg-shot" data-reveal style="--i:1">
+          <div class="pg-shot-frame">
+            <img src="../assets/screens/mac-benchmarks-rankings@1x.jpg" srcset="../assets/screens/mac-benchmarks-rankings@1x.jpg 1x, ../assets/screens/mac-benchmarks-rankings@2x.jpg 2x" width="560" height="373" loading="lazy" decoding="async" alt="Multi-Core rankings: two M5 Ultra and two M3 Ultra configurations at the top, and the M5 Pro marked as your chip in sixth place, with the Geekbench attribution below">
+          </div>
+          <figcaption>Rankings start around your chip; the rest are a click away.</figcaption>
+        </figure>
+      </div>
+      <div class="pg-split pg-split-top pg-gap">
+        <div class="pg-copy" data-reveal>
+          <h3 class="pg-h3">Compare, rankings, tiers</h3>
+          <ul class="pg-points">
+            <li><strong>Compare</strong> three Macs side by side: This Mac or any chip from M1 to M6, with cores, scores, tier letters and how much faster or slower each is than the first.</li>
+            <li><strong>Rankings</strong> against 39 Mac configurations, M1 to M6 plus the MacBook Neo (A18 Pro).</li>
+            <li><strong>A tier list</strong>, S to D, for each score.</li>
+            <li><strong>A shorter page.</strong> Rankings start around your chip, the tier list shares their place, and Your runs shows the newest five, with Show all for the rest. Each kind keeps its newest 30 runs per Mac configuration. <span class="badge badge-new">New in 2.0</span></li>
+          </ul>
+        </div>
+        <div data-reveal style="--i:1">
+          <div class="pg-table-wrap">
+            <table class="pg-table">
+              <caption>Tier floors: a score at or above the number is in that tier.</caption>
+              <thead><tr><th scope="col">Tier</th><th scope="col">Single-Core</th><th scope="col">Multi-Core</th><th scope="col">Metal</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">S</th><td>3500</td><td>35000</td><td>200000</td></tr>
+                <tr><th scope="row">A</th><td>3100</td><td>25000</td><td>120000</td></tr>
+                <tr><th scope="row">B</th><td>2700</td><td>17000</td><td>70000</td></tr>
+                <tr><th scope="row">C</th><td>2300</td><td>11000</td><td>40000</td></tr>
+                <tr><th scope="row">D</th><td>Below 2300</td><td>Below 11000</td><td>Below 40000</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <p class="pg-fine pg-gap" data-reveal>Chip scores: Geekbench 7 averages from Primate Labs' Geekbench Browser (Mac and Metal charts, 8 December 2026), one Mac per chip; Macs with the same chip are within a few percent. RedLine's tests are its own. Their results are put on that scale with a MacBook Pro (16-inch, 2026) with M5 Pro, 18-core CPU and 20-core GPU, so a run can differ from Geekbench by a few percent. In the calibration rounds on that Mac, its scores came out within −1.5 to +1.0% (Single-Core), −4.0 to +0.6% (Multi-Core) and −0.7 to +0.1% (Metal), and conditions alone move a run a few percent. Geekbench is a trademark of Primate Labs Inc.</p>
+    </div>
+  </section>
+
+  <!-- Clean -->
+  <section class="pg-band pg-band-seam" id="clean" aria-labelledby="clean-h">
+    <div class="pg-wrap">
+      <div class="pg-split">
+        <div class="pg-copy" data-reveal>
+          <p class="pg-eyebrow">Clean</p>
+          <h2 class="pg-h2" id="clean-h">Room to breathe, <em>carefully.</em></h2>
+          <p class="pg-lede">Clear out what macOS and your apps leave behind, remove apps with all their files, and find big forgotten files. Nothing is removed until you say so.</p>
+          <ul class="pg-points pg-points-2">
+            <li><strong>Junk</strong>: app caches, logs, crash reports, Xcode build files, installers, and what removed apps left behind.</li>
+            <li><strong>Apps</strong>: uninstall with their Library files.</li>
+            <li><strong>Large Files</strong>: 100 MB and up in your home folder.</li>
+            <li><strong>Startup</strong>: helpers that start when you log in, and a link to Login Items.</li>
+            <li><strong>Memory</strong>: open apps by memory, Quit, Free Up.</li>
+            <li><strong>Maintenance</strong>: free up memory, flush DNS, rebuild Spotlight's index and thin Time Machine's local snapshots (macOS asks for your password), and tidy the Open With menu.</li>
+          </ul>
+        </div>
+        <figure class="pg-shot" data-reveal style="--i:1">
+          <div class="pg-shot-frame">
+            <img src="../assets/screens/mac-clean@1x.jpg" srcset="../assets/screens/mac-clean@1x.jpg 1x, ../assets/screens/mac-clean@2x.jpg 2x" width="560" height="303" loading="lazy" decoding="async" alt="The Clean page: the startup disk's space by kind, and six cards for Junk, Apps, Large Files, Startup, Memory and Maintenance">
+          </div>
+          <figcaption><span class="badge badge-sample">Sample data</span> Clean after Scan Everything in a test run: the junk, Trash and large files come from a made-up home folder.</figcaption>
+        </figure>
+      </div>
+      <div class="pg-grid pg-grid-2 pg-gap">
+        <article class="pg-card" data-reveal>
+          <h3>How it asks</h3>
+          <p>Scan Everything only looks. Every removal says how much will go and whether it can come back. Most things go to the Trash; RedLine deletes outright only caches, logs, developer files and what's already in the Trash. It never removes anything from /System or /Library, or any of Apple's apps, and it can't remove an app that's open.</p>
+        </article>
+        <article class="pg-card" data-reveal style="--i:1">
+          <h3>What it never removes <span class="badge badge-new">New in 2.0</span></h3>
+          <p>Whatever a scan finds: your keychains, iCloud Drive and other cloud folders, Mail, Messages, contacts, the Photos, Music and TV libraries, iPhone and iPad backups, or hidden folders such as .ssh. It checks again that an app is closed just before removing it, looks again when a junk list is more than five minutes old, and lets you cancel a scan. Crash reports start unticked.</p>
+        </article>
+      </div>
+      <p class="pg-fine pg-gap" data-reveal>Seeing the Trash's size needs Full Disk Access; without it, Clean offers to open the Trash or the privacy setting.</p>
+    </div>
+  </section>
+
+  <!-- The window -->
+  <section class="pg-band" id="window" data-rl-theme="light" aria-labelledby="window-h">
+    <div class="pg-wrap">
+      <div class="pg-split pg-split-rev">
+        <div class="pg-copy" data-reveal>
+          <p class="pg-eyebrow">The window</p>
+          <h2 class="pg-h2" id="window-h">One app, <em>nine pages.</em></h2>
+          <p class="pg-lede">Live, HUD, Fans, Benchmarks, Clean, This Mac, Discord, Settings and your Account, in one window. Close it and the HUD keeps running, with RedLine in the menu bar.</p>
+          <ul class="pg-points">
+            <li><strong>A cleaner window.</strong> Every page shares one design: the same buttons, text, spacing and focus ring. <span class="badge badge-new">New in 2.0</span></li>
+            <li><strong>Lighter on your Mac.</strong> The Live, Fans and Benchmarks pages use about half the CPU they did, or less, while they're open, and the window opens faster. <span class="badge badge-new">New in 2.0</span></li>
+            <li><strong>Smooth.</strong> Pages slide in from the direction you're going; with Reduce Motion on, they fade.</li>
+          </ul>
+        </div>
+        <figure class="pg-shot" data-reveal style="--i:1">
+          <div class="pg-shot-frame">
+            <img src="../assets/screens/mac-live@1x.jpg" srcset="../assets/screens/mac-live@1x.jpg 1x, ../assets/screens/mac-live@2x.jpg 2x" width="640" height="434" loading="lazy" decoding="async" alt="RedLine's Live page: tiles for the screen's frame rate, whole-Mac power, energy cost, CPU, GPU, memory, heat, battery and storage, and the CPU cores in a Super group and a Performance group">
+          </div>
+          <figcaption>The Live page. Real readings from the Mac that made the picture.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Menu bar -->
+  <section class="pg-band" id="menu-bar" aria-labelledby="menubar-h">
+    <div class="pg-wrap">
+      <div class="pg-split">
+        <div class="pg-copy" data-reveal>
+          <p class="pg-eyebrow">Menu bar</p>
+          <h2 class="pg-h2" id="menubar-h">Readings right <em>by the clock.</em></h2>
+          <p class="pg-lede">RedLine's gauge in the menu bar opens the HUD's controls. In 2.0 it can show readings beside the icon too. <span class="badge badge-new">New in 2.0</span></p>
+          <ul class="pg-points">
+            <li><strong>Pick what shows</strong> in Settings → Menu bar: frame rate, CPU and GPU use and temperatures, and the whole Mac's power. Updated once a second, off until you pick something, and read out by VoiceOver.</li>
+            <li><strong>The menu</strong>: show or hide the HUD, its mode, layout, where it shows, display, position and size, fan presets on Macs with fans, Check for Updates and Quit.</li>
+            <li><strong>Opened at login</strong> (Settings → General → Open at login), RedLine starts with just the HUD and the menu-bar icon.</li>
+          </ul>
+          <figure class="pg-shot">
+            <div class="pg-shot-frame">
+              <img src="../assets/screens/mac-settings-menu-bar@1x.jpg" srcset="../assets/screens/mac-settings-menu-bar@1x.jpg 1x, ../assets/screens/mac-settings-menu-bar@2x.jpg 2x" width="560" height="134" loading="lazy" decoding="async" alt="Settings, Menu bar: frame rate, CPU use and CPU temperature picked; GPU use, GPU temperature and whole-Mac power not picked">
+            </div>
+            <figcaption>Settings → Menu bar.</figcaption>
+          </figure>
+        </div>
+        <figure class="pg-shot" data-reveal style="--i:1">
+          <div class="pg-menubar" aria-hidden="true">
+            <div class="pg-menubar-bar">
+              <span class="pg-menubar-item"><svg viewBox="0 0 36 20"><path d="M2 18A16 16 0 0 1 34 18Z" fill="currentColor"/><path d="M18 18 28 9" stroke="#2b2b2e" stroke-width="2.6" stroke-linecap="round"/><circle cx="18" cy="18" r="2.6" fill="#2b2b2e"/></svg>120 fps  CPU 23% 52°C</span>
+              <span class="pg-menubar-clock">Fri 10:30</span>
+            </div>
+            <ul class="pg-menu">
+              <li><span>Open RedLine</span><span>⌘O</span></li>
+              <li class="pg-menu-sep"></li>
+              <li><span>✓ Show HUD</span><span>⇧⌘H</span></li>
+              <li class="pg-menu-sep"></li>
+              <li><span>FPS</span><span>⌘1</span></li>
+              <li><span>✓ Balanced</span><span>⌘2</span></li>
+              <li><span>Detailed</span><span>⌘3</span></li>
+              <li class="pg-menu-sep"></li>
+              <li class="pg-menu-sub"><span>Layout · Vertical</span><span></span></li>
+              <li class="pg-menu-sub"><span>Show In · Every App</span><span></span></li>
+              <li class="pg-menu-sub"><span>Position · Top Right</span><span></span></li>
+              <li class="pg-menu-sub"><span>Size · 100%</span><span></span></li>
+              <li class="pg-menu-sep"></li>
+              <li class="pg-menu-sub"><span>Fans · Automatic</span><span></span></li>
+              <li class="pg-menu-sep"></li>
+              <li class="pg-menu-dim"><span>Apple M5 Pro · 48 GB</span><span></span></li>
+              <li class="pg-menu-sep"></li>
+              <li><span>Check for Updates…</span><span></span></li>
+              <li><span>Quit RedLine</span><span>⌘Q</span></li>
+            </ul>
+          </div>
+          <figcaption><span class="badge badge-sample">Sample data</span> The menu-bar item and its menu, drawn for this page with the app's own example readings and menu order. Fans shows on Macs with fans, Display with more than one screen.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Shortcuts -->
+  <section class="pg-band" id="shortcuts" data-rl-theme="light" aria-labelledby="keys-h">
+    <div class="pg-wrap">
+      <div class="pg-split pg-split-top">
+        <div class="pg-copy" data-reveal>
+          <p class="pg-eyebrow">Keyboard</p>
+          <h2 class="pg-h2" id="keys-h">Shortcuts, <em>even from a game.</em></h2>
+          <p class="pg-lede">They work while RedLine is in front, and the HUD's keys also while its menu-bar menu is open. Turn on Settings → Shortcuts → Shortcuts in every app, and the last two rows work whichever app is in front. <span class="badge badge-new">New in 2.0</span></p>
+          <p class="pg-body">They're off at first because a game may use the same keys. Combinations macOS itself uses are left alone.</p>
+        </div>
+        <div data-reveal style="--i:1">
+          <div class="pg-table-wrap">
+            <table class="pg-table pg-table-keys">
+              <thead><tr><th scope="col">Keys</th><th scope="col">What it does</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><kbd>⇧⌘H</kbd></th><td>Show or hide the HUD</td></tr>
+                <tr><th scope="row"><kbd>⌘1</kbd> <kbd>⌘2</kbd> <kbd>⌘3</kbd></th><td>FPS, Balanced, Detailed</td></tr>
+                <tr><th scope="row"><kbd>⌘=</kbd> <kbd>⌘−</kbd> <kbd>⌘0</kbd></th><td>HUD larger, smaller, actual size</td></tr>
+                <tr><th scope="row"><kbd>⌥⌘1</kbd> to <kbd>⌥⌘7</kbd></th><td>Live, HUD, Fans, Benchmarks, Clean, This Mac, Discord <span class="badge badge-new">New in 2.0</span></td></tr>
+                <tr><th scope="row"><kbd>⌥⌘9</kbd></th><td>Account <span class="badge badge-new">New in 2.0</span></td></tr>
+                <tr><th scope="row"><kbd>⌘,</kbd></th><td>Settings <span class="badge badge-new">New in 2.0</span></td></tr>
+                <tr><th scope="row"><kbd>⌥⌘Q</kbd></th><td>Quit RedLine completely</td></tr>
+                <tr><th scope="row"><kbd>⌃⌥⌘H</kbd></th><td>From any app: show or hide the HUD <span class="badge badge-new">New in 2.0</span></td></tr>
+                <tr><th scope="row"><kbd>⌃⌥⌘1</kbd> <kbd>⌃⌥⌘2</kbd> <kbd>⌃⌥⌘3</kbd></th><td>From any app: FPS, Balanced or Detailed, and show the HUD <span class="badge badge-new">New in 2.0</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="pg-fine" style="margin-top:14px">Every shortcut, and what <kbd>⌘Q</kbd> does, is in the <a class="pg-link" href="../docs/#shortcuts">docs</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Account -->
+  <section class="pg-band" id="account" aria-labelledby="account-h">
+    <div class="pg-wrap">
+      <div class="pg-split pg-split-narrow-media">
+        <div class="pg-copy" data-reveal>
+          <p class="pg-eyebrow">Account, optional</p>
+          <h2 class="pg-h2" id="account-h">Guest works fully. <em>Your choice.</em></h2>
+          <p class="pg-lede">Use RedLine as a guest, with your profile kept on this Mac, or make an account with your email, a password and a 6-digit code sent by email.</p>
+          <ul class="pg-points">
+            <li><strong>A profile</strong>: a name and a picture, on the Account page and in the sidebar. Signed in, they follow you to your other Macs.</li>
+            <li><strong>Change Password</strong> on the Account page. <span class="badge badge-new">New in 2.0</span></li>
+            <li><strong>Steady sign-in.</strong> You stay signed in when the account server is down or you're offline. <span class="badge badge-new">New in 2.0</span></li>
+            <li><strong>Sign Out</strong> ends this Mac's session only. Your password is never stored on the Mac.</li>
+            <li><strong>Delete Account</strong> <span class="badge badge-na">Not available yet</span> The button is on the Account page, but its server part hasn't been switched on, so RedLine says deleting isn't available yet and changes nothing. More in the <a class="pg-link" href="../docs/#account">docs</a>.</li>
+          </ul>
+        </div>
+        <figure class="pg-shot" data-reveal style="--i:1">
+          <div class="pg-shot-frame pg-shot-dialog">
+            <img src="../assets/screens/mac-account-password@1x.jpg" srcset="../assets/screens/mac-account-password@1x.jpg 1x, ../assets/screens/mac-account-password@2x.jpg 2x" width="440" height="586" loading="lazy" decoding="async" alt="The Change your password dialog: current password, a new password of at least 8 characters, confirm, and the Change Password and Cancel buttons">
+          </div>
+          <figcaption>Change Password, new in 2.0.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Updates -->
+  <section class="pg-band" id="updates" data-rl-theme="light" aria-labelledby="updates-h">
+    <div class="pg-wrap">
+      <div class="pg-copy pg-intro" data-reveal>
+        <p class="pg-eyebrow">Updates</p>
+        <h2 class="pg-h2" id="updates-h">New versions, <em>checked and in place.</em></h2>
+        <p class="pg-lede">Since 1.2, RedLine looks for a new version when it opens and every 12 hours, and offers it with what's new: Update Now, Skip This Version or Later.</p>
+      </div>
+      <div class="pg-grid pg-grid-3">
+        <article class="pg-card" data-reveal>
+          <h3>Checked before it's used</h3>
+          <p>Downloaded over HTTPS from github.com, then checked: its SHA-256, the app's identity, its version and its signature. Then it's put in place and RedLine reopens.</p>
+        </article>
+        <article class="pg-card" data-reveal style="--i:1">
+          <h3>Progress and Cancel <span class="badge badge-new">New in 2.0</span></h3>
+          <p>The update window shows how much has downloaded, and you can cancel. When GitHub gives SHA-256 checksums, a download without a usable one isn't installed, only offered from GitHub.</p>
+        </article>
+        <article class="pg-card" data-reveal style="--i:2">
+          <h3>Your choice</h3>
+          <p>Turn the automatic check off in Settings → Updates; Check for Updates is in the app menu and the menu bar. If RedLine can't write where it is, it opens the disk image for you.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- More -->
+  <section class="pg-band pg-band-seam" id="more" data-rl-theme="light" aria-labelledby="more-h">
+    <div class="pg-wrap">
+      <div class="pg-copy pg-intro" data-reveal>
+        <p class="pg-eyebrow">And also</p>
+        <h2 class="pg-h2" id="more-h">The details <em>that matter.</em></h2>
+      </div>
+      <div class="pg-grid pg-grid-2">
+        <article class="pg-card" id="diagnostics" data-reveal>
+          <h3>Copy Diagnostics <span class="badge badge-new">New in 2.0</span></h3>
+          <p>Settings → Help copies a short report about RedLine and your Mac, ready to paste into a bug report. Nothing personal goes in: no email, no names, no paths inside your home folder. It goes to the clipboard; RedLine sends nothing.</p>
+        </article>
+        <article class="pg-card" id="accessibility" data-reveal style="--i:1">
+          <h3>VoiceOver and the keyboard <span class="badge badge-new">New in 2.0</span></h3>
+          <p>Buttons, switches, sliders, pickers and lists tell VoiceOver what they are and how they're set. With Full Keyboard Access, Tab reaches RedLine's own controls, with a visible focus ring. Reduce Motion turns the window's animations into fades.</p>
+        </article>
+        <article class="pg-card" id="languages" data-reveal>
+          <h3>Four languages</h3>
+          <p>RedLine speaks English, French, Spanish and German. It follows your Mac, or choose one in Settings → Language. (This website is in English.)</p>
+        </article>
+        <article class="pg-card" id="discord" data-reveal style="--i:1">
+          <h3>A Discord server</h3>
+          <p>The app's Discord page has the invite. Share your setup, ask for help, report bugs, suggest improvements, and see each new version as it's published. <a class="pg-link" href="https://discord.gg/5ampB8UPJC" rel="noopener">Join RedLine on Discord</a></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Planned -->
+  <section class="pg-band" id="planned" aria-labelledby="planned-h">
+    <div class="pg-wrap">
+      <div class="pg-split pg-split-top">
+        <div class="pg-copy" data-reveal>
+          <p class="pg-eyebrow">Planned</p>
+          <h2 class="pg-h2" id="planned-h">RedLine <em>for Windows.</em></h2>
+          <p><span class="badge badge-planned">Planned</span></p>
+          <p class="pg-lede">A Windows version of RedLine is planned. There's no download and no date: it will appear on the download page once a Windows build has passed its release checks.</p>
+          <div class="pg-actions"><a class="btn btn-ghost" href="../download/#windows">The Windows plan</a></div>
+        </div>
+        <div class="pg-card" data-reveal style="--i:1">
+          <h3><span class="badge badge-planned">Planned</span> So far</h3>
+          <ul class="pg-planned-list">
+            <li>Windows 10 22H2 and Windows 11, on x64 PCs first, Arm later.</li>
+            <li>Installs for your account, without administrator rights.</li>
+            <li>"—" for anything the PC can't report, as on the Mac.</li>
+            <li>No overlay over exclusive-fullscreen games, and no injecting into games, ever.</li>
+          </ul>
+          <p class="pg-plans-change">Plans can change. New releases are announced in the Discord server's updates channel.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Call to action -->
+  <section class="pg-band pg-band-seam pg-cta" aria-labelledby="cta-h">
+    <div class="pg-wrap" data-reveal>
+      <h2 class="pg-h2" id="cta-h">See what your Mac <em>is doing.</em></h2>
+      <p class="pg-lede">Free, for Macs with Apple silicon and macOS 14 or later.</p>
+      <div class="pg-actions">
+        <a class="btn btn-light" href="https://github.com/OwenFasal/redline/releases/latest/download/Redline.dmg" data-release-href="mac.url" data-os-download data-os-alt-href="../download/" data-os-alt-label="Download options">Download for Mac</a>
+        <a class="btn btn-ghost" href="../download/#install">How to install</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- footer:start -->
+<footer class="footer section-dark">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <img src="../assets/logo-icon.svg" alt="" width="28" height="28">
+      <span>RedLine</span>
+      <p class="footer-tag">A free performance HUD for Macs with Apple silicon.</p>
+    </div>
+    <nav class="footer-col" aria-label="Product">
+      <h2 class="footer-h">Product</h2>
+      <a href="../features/">Features</a>
+      <a href="../download/">Download</a>
+      <a href="../changelog/">What's new</a>
+      <a href="../docs/">Docs</a>
+    </nav>
+    <nav class="footer-col" aria-label="Help">
+      <h2 class="footer-h">Help</h2>
+      <a href="../docs/#support">Support</a>
+      <a href="../docs/#faq">FAQ</a>
+      <a href="../docs/#troubleshooting">Troubleshooting</a>
+      <a href="https://discord.gg/5ampB8UPJC" rel="noopener">Discord</a>
+    </nav>
+    <nav class="footer-col" aria-label="Project">
+      <h2 class="footer-h">Project</h2>
+      <a href="../#maker">About</a>
+      <a href="../#donate">Donate</a>
+      <a href="../privacy/">Privacy</a>
+      <a href="https://github.com/OwenFasal/redline/releases" rel="noopener">All releases</a>
+    </nav>
+    <p class="footer-copy">&copy; <span id="year">2026</span> RedLine &middot; Designed and built by Owen Fasal in Spain.</p>
+    <p class="footer-legal">Apple, Mac and macOS are trademarks of Apple Inc., registered in the U.S. and other countries and regions. Windows is a trademark of the Microsoft group of companies. RedLine is not affiliated with Apple or Microsoft.</p>
+  </div>
+</footer>
+<!-- footer:end -->
+
+<script src="../js/config.js?v=20261211"></script>
+<script src="../js/main.js?v=20261211"></script>
+<script src="../js/pages.js?v=20261211"></script>
+</body>
+</html>

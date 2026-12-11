@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docs · RedLine</title>
+  <meta name="description" content="How to use RedLine on your Mac: getting started, the HUD, menu-bar readings, every shortcut, how RedLine measures, fans, benchmarks, Clean, accounts, updates, troubleshooting, FAQ and support.">
+  <link rel="canonical" href="https://owenfasal.github.io/redline/docs/">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RedLine">
+  <meta property="og:title" content="Docs · RedLine">
+  <meta property="og:description" content="How to use RedLine on your Mac: getting started, the HUD, menu-bar readings, every shortcut, how RedLine measures, fans, benchmarks, Clean, accounts, updates, troubleshooting, FAQ and support.">
+  <meta property="og:url" content="https://owenfasal.github.io/redline/docs/">
+  <meta property="og:image" content="https://owenfasal.github.io/redline/assets/og/redline-og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The RedLine HUD over the RedLine window on a Mac">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400&family=Inter:wght@200;300;400;500&display=swap">
+  <link rel="stylesheet" href="../css/tokens.css?v=20261211">
+  <link rel="stylesheet" href="../css/styles.css?v=20261211">
+  <link rel="stylesheet" href="../css/pages.css?v=20261211">
+  <!-- head:script -->
+  <script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{},r=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;d.classList.add("js");if(r||c.saveData===true||(n.hardwareConcurrency>0&&n.hardwareConcurrency<=4)||(n.deviceMemory>0&&n.deviceMemory<=4))d.classList.add("lite");setTimeout(function(){if(!window.__redline)d.classList.remove("js")},2500);addEventListener("pagereveal",function(e){if(e.viewTransition&&d.classList.contains("lite"))e.viewTransition.skipTransition()})})();</script>
+</head>
+<body>
+<!-- nav:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <a href="../" class="nav-brand" aria-label="RedLine home">
+    <img src="../assets/logo-icon.svg" alt="" width="34" height="34">
+    <span>RedLine</span>
+  </a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="../features/">Features</a>
+    <a href="../changelog/">What's new</a>
+    <a href="../docs/" aria-current="page">Docs</a>
+    <a href="../docs/#support">Support</a>
+    <span class="nav-ind" aria-hidden="true"></span>
+  </nav>
+  <div class="nav-actions">
+    <a href="../#donate" class="nav-donate">Donate</a>
+    <a href="../download/" class="btn btn-light btn-sm">Download</a>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+<div class="menu" id="menu" aria-hidden="true" inert>
+  <a href="../features/">Features</a>
+  <a href="../changelog/">What's new</a>
+  <a href="../docs/" aria-current="page">Docs</a>
+  <a href="../docs/#support">Support</a>
+  <a href="../#maker">About</a>
+  <div class="menu-cta">
+    <a href="../download/" class="btn btn-light">Download</a>
+    <a href="../#donate" class="btn btn-ghost">Donate</a>
+  </div>
+</div>
+<!-- nav:end -->
+<div class="progress" aria-hidden="true"></div>
+
+<main id="main" class="pg pg-docs-page">
+
+  <header class="pg-header">
+    <div class="pg-gauge" aria-hidden="true"><svg viewBox="0 0 200 105" fill="none" stroke="currentColor"><path d="M10 100a90 90 0 0 1 180 0" stroke-width="1"/><path d="M28 100a72 72 0 0 1 144 0" stroke-width=".6" stroke-dasharray="1 5.2"/><path d="M100 100 163 45" stroke-width="2.2" stroke-linecap="round"/><circle cx="100" cy="100" r="4" fill="currentColor" stroke="none"/></svg></div>
+    <div class="pg-wrap">
+      <p class="pg-eyebrow">Docs</p>
+      <h1>How to use <em>RedLine.</em></h1>
+      <p class="pg-lede">Getting started, every shortcut, how RedLine measures, fixes for common problems, and answers to the questions people ask. For RedLine 2.0 on Mac.</p>
+      <div class="pg-header-actions">
+        <a class="btn btn-ghost" href="#troubleshooting">Troubleshooting</a>
+        <a class="btn btn-ghost" href="#support">Get help</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="pg-band pg-band-tight" data-rl-theme="light">
+    <div class="pg-wrap pg-docs">
+      <aside class="pg-toc" id="pg-toc">
+        <details>
+          <summary>On this page</summary>
+          <nav aria-label="On this page">
+            <p class="pg-toc-title">On this page</p>
+            <ol>
+              <li><a href="#start">Getting started</a></li>
+              <li><a href="#hud">The HUD</a></li>
+              <li><a href="#menu-bar">The menu bar</a></li>
+              <li><a href="#shortcuts">Shortcuts</a></li>
+              <li><a href="#how-it-measures">How RedLine measures</a></li>
+              <li><a href="#fans">Fans</a></li>
+              <li><a href="#benchmarks">Benchmarks</a></li>
+              <li><a href="#clean">Clean</a></li>
+              <li><a href="#energy">Energy cost</a></li>
+              <li><a href="#account">Your account</a></li>
+              <li><a href="#updates">Updates</a></li>
+              <li><a href="#language">Language</a></li>
+              <li><a href="#diagnostics">Copy Diagnostics</a></li>
+              <li><a href="#troubleshooting">Troubleshooting</a></li>
+              <li><a href="#faq">FAQ</a></li>
+              <li><a href="#support">Support</a></li>
+            </ol>
+          </nav>
+        </details>
+      </aside>
+
+      <div class="pg-doc">
+
+        <section id="start" aria-labelledby="start-h">
+          <h2 id="start-h">Getting started</h2>
+          <ol>
+            <li><strong>Install it.</strong> Download RedLine and drag it into Applications. The first time you open it, macOS may ask you to allow it: <a href="../download/#install">how to install</a>.</li>
+            <li><strong>Account or Guest.</strong> Guest works fully, with everything kept on this Mac. An account adds a name and picture that follow you to your other Macs (see <a href="#account">Your account</a>). The HUD turns on once you've chosen.</li>
+            <li><strong>The HUD</strong> floats over every app. <kbd>⇧⌘H</kbd> shows or hides it, and the HUD page sets its mode, size, place and more.</li>
+            <li><strong>The menu bar.</strong> RedLine's gauge in the menu bar opens a menu with the HUD's controls.</li>
+            <li><strong>The window</strong> has nine pages in its sidebar: Live, HUD, Fans, Benchmarks, Clean, This Mac, Discord, Settings and your Account.</li>
+          </ol>
+          <h3>Closing and quitting</h3>
+          <p>Closing the window keeps the HUD and the menu-bar item running. <kbd>⌘Q</kbd>, or Quit in the Dock, closes the window and removes the Dock icon, and the HUD keeps running. To quit completely, choose <strong>Quit RedLine</strong> in the menu bar's menu, or press <kbd>⌥⌘Q</kbd>. Opening RedLine again, from Finder, Spotlight or the menu's <strong>Open RedLine</strong>, brings the window back.</p>
+          <p>With <strong>Settings → General → Open at login</strong> on, RedLine starts with just the HUD and the menu-bar icon, and no window.</p>
+        </section>
+
+        <section id="hud" aria-labelledby="hud-h">
+          <h2 id="hud-h">The HUD</h2>
+          <p>The HUD stays above every app and Space, fullscreen games included, and your clicks pass through it. It hides itself while the screen is locked or the screen saver runs. Set it up on the window's HUD page, or from the menu bar's menu. <a href="../features/#hud">The HUD on the features page</a>.</p>
+          <h3>Modes</h3>
+          <ul>
+            <li><strong>FPS</strong> (<kbd>⌘1</kbd>): one capsule with the frame rate, CPU and GPU use, and hitches.</li>
+            <li><strong>Balanced</strong> (<kbd>⌘2</kbd>): frames, the CPU and GPU with their clocks, cores and temperatures, power, cost, memory, fans and battery.</li>
+            <li><strong>Detailed</strong> (<kbd>⌘3</kbd>): everything in Balanced, plus the app in front, the hottest sensor, storage and the system. When it's taller than the screen, it splits into two columns by itself.</li>
+          </ul>
+          <h3>Layout, size and place</h3>
+          <ul>
+            <li><strong>Layout:</strong> Vertical, or Horizontal for a strip along the top or bottom edge (Balanced and Detailed; FPS is one line either way).</li>
+            <li><strong>Size:</strong> 50 to 150% in 5% steps, with the HUD page's slider, the menu's Size, or <kbd>⌘−</kbd> <kbd>⌘=</kbd> <kbd>⌘0</kbd>.</li>
+            <li><strong>Position:</strong> pick one of nine spots in the menu's Position, or click or drag on the HUD page's little screen. For the exact spot over your game, choose <strong>Move on Screen</strong>: the HUD gets a dashed outline and a Done button, and you drag it where you want it. It snaps to the corners, the middle of each edge and the center.</li>
+            <li><strong>Background opacity:</strong> 0 to 100%. The numbers stay solid; below 100% the text is brighter, and below 60% each line gets a dark band behind it. The HUD page's preview has a Dark and a Bright backdrop to judge it by. <span class="badge badge-new">New in 2.0</span></li>
+          </ul>
+          <h3>Which screen, and which app</h3>
+          <ul>
+            <li><strong>Display:</strong> with more than one screen, choose the HUD's screen on the HUD page or in the menu's Display. Automatic follows the screen you're working on. A chosen screen that's unplugged shows as Not Connected, and the HUD uses the automatic screen meanwhile. <span class="badge badge-new">New in 2.0</span></li>
+            <li><strong>Where it shows:</strong> every app, or only one. Kept to one app, the HUD shows only while that app is in front, and sits inside its window. Pick the app on the HUD page, or in the menu's Show In: open the menu over your game and it's listed first.</li>
+          </ul>
+        </section>
+
+        <section id="menu-bar" aria-labelledby="menu-bar-h">
+          <h2 id="menu-bar-h">The menu bar</h2>
+          <p>Click RedLine's gauge in the menu bar for the HUD's controls: Open RedLine, Show HUD, the three modes, Layout, Show In, Display (with more than one screen), Position with Move on Screen, Size, the fan presets on Macs with fans, Check for Updates and Quit RedLine.</p>
+          <h3>Readings beside the icon <span class="badge badge-new">New in 2.0</span></h3>
+          <p>In <strong>Settings → Menu bar</strong>, pick any of: frame rate, CPU use, CPU temperature, GPU use, GPU temperature and the whole Mac's power. They show beside the icon, for example <code>120 fps  CPU 23% 52°C</code>, updated once a second, and VoiceOver reads them. Nothing shows until you pick something. While any are picked, RedLine keeps reading the Mac even with the HUD hidden and the window closed.</p>
+          <figure class="pg-shot">
+            <div class="pg-shot-frame">
+              <img src="../assets/screens/mac-settings-menu-bar@1x.jpg" srcset="../assets/screens/mac-settings-menu-bar@1x.jpg 1x, ../assets/screens/mac-settings-menu-bar@2x.jpg 2x" width="560" height="134" loading="lazy" decoding="async" alt="Settings, Menu bar: frame rate, CPU use and CPU temperature picked; GPU use, GPU temperature and whole-Mac power not picked">
+            </div>
+            <figcaption>Settings → Menu bar.</figcaption>
+          </figure>
+        </section>
+
+        <section id="shortcuts" aria-labelledby="shortcuts-h">
+          <h2 id="shortcuts-h">Shortcuts</h2>
+          <div class="pg-table-wrap">
+            <table class="pg-table pg-table-keys">
+              <thead><tr><th scope="col">Keys</th><th scope="col">What it does</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><kbd>⇧⌘H</kbd></th><td>Show or hide the HUD</td></tr>
+                <tr><th scope="row"><kbd>⌘1</kbd> <kbd>⌘2</kbd> <kbd>⌘3</kbd></th><td>FPS, Balanced, Detailed</td></tr>
+                <tr><th scope="row"><kbd>⌘=</kbd> <kbd>⌘−</kbd></th><td>HUD larger or smaller, in 5% steps</td></tr>
+                <tr><th scope="row"><kbd>⌘0</kbd></th><td>HUD at actual size (100%)</td></tr>
+                <tr><th scope="row"><kbd>⌥⌘1</kbd> to <kbd>⌥⌘7</kbd></th><td>Live, HUD, Fans, Benchmarks, Clean, This Mac, Discord <span class="badge badge-new">New in 2.0</span></td></tr>
+                <tr><th scope="row"><kbd>⌥⌘9</kbd></th><td>Account <span class="badge badge-new">New in 2.0</span></td></tr>
+                <tr><th scope="row"><kbd>⌘,</kbd></th><td>Settings. <kbd>⌥⌘8</kbd> is macOS's own Zoom shortcut, so Settings has the usual Mac one. <span class="badge badge-new">New in 2.0</span></td></tr>
+                <tr><th scope="row"><kbd>⌘O</kbd></th><td>Open RedLine (in the menu bar's menu)</td></tr>
+                <tr><th scope="row"><kbd>⌘Q</kbd></th><td>In the app: close the window and the Dock icon; the HUD and the menu-bar item keep running. In the menu bar's menu: quit completely.</td></tr>
+                <tr><th scope="row"><kbd>⌥⌘Q</kbd></th><td>Quit RedLine completely</td></tr>
+                <tr><th scope="row"><kbd>⌃⌥⌘H</kbd></th><td>From any app: show or hide the HUD <span class="badge badge-new">New in 2.0</span></td></tr>
+                <tr><th scope="row"><kbd>⌃⌥⌘1</kbd> <kbd>⌃⌥⌘2</kbd> <kbd>⌃⌥⌘3</kbd></th><td>From any app: FPS, Balanced or Detailed, and show the HUD <span class="badge badge-new">New in 2.0</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>All but the last two work while RedLine is in front. <kbd>⇧⌘H</kbd>, <kbd>⌘1</kbd>–<kbd>⌘3</kbd>, <kbd>⌘=</kbd> <kbd>⌘−</kbd> <kbd>⌘0</kbd>, <kbd>⌘O</kbd> and <kbd>⌘Q</kbd> also work while its menu-bar menu is open.</p>
+          <p>The last two rows work in every app once you turn on <strong>Settings → Shortcuts → Shortcuts in every app</strong>. They're off at first because a game may use the same keys. Combinations macOS itself uses are left alone.</p>
+        </section>
+
+        <section id="how-it-measures" aria-labelledby="measures-h">
+          <h2 id="measures-h">How RedLine measures</h2>
+          <p>Every reading comes from this Mac. When the Mac can't tell RedLine something, the HUD shows "—", never a made-up value.</p>
+          <h3>Frame rate</h3>
+          <ul>
+            <li>RedLine counts the frames macOS draws to the HUD's screen. In a game, that's the game's frame rate, up to the display's refresh rate. It counts everything drawn on that screen, so on a still desktop it drops towards zero: macOS only draws when something changes.</li>
+            <li>The HUD updates four times a second and glides to each new value in 0.08 seconds. Those glides are frames too, so RedLine leaves the refreshes around them out of its count.</li>
+            <li>The average is over the last 60 seconds. The 1% low is the frame rate of the slowest 1% of frames over the same minute. A hitch is a frame that takes more than twice the screen's frame time; hitches count while the screen draws at least 20 frames a second, and the count starts again when another app comes to the front. Gaps of more than a quarter of a second are pauses, not slow frames.</li>
+            <li>Checked on a Mac: a background drawing 31–32 frames a second read 29–34, average 31.2. It hasn't been compared with a game's own frame counter yet.</li>
+          </ul>
+          <h3>Where the other readings come from</h3>
+          <ul>
+            <li><strong>CPU and GPU load:</strong> macOS's per-core counters and the GPU driver.</li>
+            <li><strong>Clock speeds:</strong> how long the cores and the GPU spend at each speed step, averaged.</li>
+            <li><strong>Power:</strong> the whole Mac's from its System Management Controller (SMC), once a second. CPU and GPU power from the chip's power manager, checked against Apple's own counters: CPU −0.1% and +0.9%, GPU −1.2% and −1.3% over two stretches. The Neural Engine's only source refreshes every few minutes, so it shows "—" for the first few minutes after launch.</li>
+            <li><strong>Memory:</strong> used memory counted the way Activity Monitor counts it, with swap and macOS's memory pressure.</li>
+            <li><strong>Temperatures and fans:</strong> the SMC's sensors, averaged by part; "hottest" is the highest sensor. A MacBook Air has no fans, so the HUD says "Passive · no fans".</li>
+            <li><strong>Battery:</strong> the battery's own controller and macOS's power sources: flow in and out, the adapter's watts, time to full or empty.</li>
+          </ul>
+          <h3>What it costs</h3>
+          <p>RedLine reads the Mac only while something shows the readings: the HUD, the window, or menu-bar readings.</p>
+          <ul>
+            <li>Measured with version 1.x on a MacBook Air M4, with only the HUD showing and the window closed: about 11% of one CPU core.</li>
+            <li>In 2.0, a hidden HUD, such as one kept to a game that isn't in front, no longer redraws behind the scenes, and the Live, Fans and Benchmarks pages use about half the CPU they did, or less, while they're open.</li>
+          </ul>
+          <p>How much RedLine changes a game's frame rate hasn't been measured yet.</p>
+        </section>
+
+        <section id="fans" aria-labelledby="fans-h">
+          <h2 id="fans-h">Fans</h2>
+          <ul>
+            <li>On the <strong>Fans</strong> page, switch a fan to manual and set its speed with the slider, or pick <strong>Quiet</strong>, <strong>Half</strong> or <strong>Full</strong>. With <strong>Move together</strong> on, the other fans follow, each to the same point of its own range. The menu bar's Fans menu has the same presets, and Automatic.</li>
+            <li>The first time you set a speed, macOS asks for your password. That happens once each time RedLine opens; nothing is installed. Before it runs as administrator, the fan helper checks that it's starting RedLine's own, unaltered code. <span class="badge badge-new">New in 2.0</span></li>
+            <li>When RedLine quits, the fans go back to automatic, and every launch starts on automatic.</li>
+            <li>The page also has the CPU, GPU, battery and SSD temperatures with five-minute graphs, and every temperature sensor the Mac has.</li>
+            <li>Fan control was tested on a MacBook Pro with M5 Pro. Macs with M1 to M4 use another method, which hasn't been tested on such a Mac yet: if speeds don't hold on yours, tell us on <a href="https://discord.gg/5ampB8UPJC" rel="noopener">Discord</a>.</li>
+          </ul>
+        </section>
+
+        <section id="benchmarks" aria-labelledby="benchmarks-h">
+          <h2 id="benchmarks-h">Benchmarks</h2>
+          <ul>
+            <li><strong>Run All</strong> runs Single-Core, Multi-Core and Metal in about a minute. ▶ on a score runs just that kind: about 25 seconds for Single-Core or Multi-Core, 15 for Metal. Stop ends a run at once, and so does closing the window.</li>
+            <li><strong>For a fair run,</strong> plug in, close games and other busy apps, and turn off Low Power Mode. The page tells you before you start if something would hold the scores back. Conditions alone move a run a few percent.</li>
+            <li><strong>Compare</strong> puts three Macs side by side; pick each from its list, and RedLine remembers your picks. Before your first run, This Mac shows its chip's Geekbench 7 average.</li>
+            <li><strong>Your runs</strong> shows the newest five; Show all lists the rest. Right-click a run to delete it. Runs are kept on this Mac only, the newest 30 of each kind per Mac configuration.</li>
+          </ul>
+          <p>Scores are on Geekbench 7's scale. Chip scores: Geekbench 7 averages from Primate Labs' Geekbench Browser (8 December 2026). Geekbench is a trademark of Primate Labs Inc. <a href="../features/#benchmarks">More on the features page</a>.</p>
+        </section>
+
+        <section id="clean" aria-labelledby="clean-h">
+          <h2 id="clean-h">Clean</h2>
+          <ul>
+            <li><strong>Scan Everything</strong> looks through junk, apps, large files and startup items at once, and removes nothing.</li>
+            <li><strong>Before anything goes,</strong> RedLine says how much and whether it can come back. Most things go to the Trash. Caches, logs, crash reports and Xcode build files are deleted outright. Crash reports start unticked, in case a bug report needs them.</li>
+            <li><strong>Never removed,</strong> whatever a scan finds: your keychains, iCloud Drive and other cloud folders, Mail, Messages, contacts, the Photos, Music and TV libraries, iPhone and iPad backups, and hidden folders such as .ssh. <span class="badge badge-new">New in 2.0</span></li>
+            <li><strong>Apps</strong> lists your apps with their Library files; an app that's open can't be removed. Removing an App Store app may ask for your password.</li>
+            <li><strong>The Trash's size</strong> needs Full Disk Access (System Settings → Privacy &amp; Security → Full Disk Access). Without it, Clean offers Open Trash and a button to that setting. Emptying the Trash deletes for good, and the question says so.</li>
+            <li><strong>Large Files</strong> looks for files of 100 MB and up in your home folder. macOS asks once before RedLine looks in Desktop, Documents and Downloads.</li>
+            <li><strong>Maintenance:</strong> free up memory, flush DNS, rebuild Spotlight's index and thin Time Machine's local snapshots ask for your password; tidying the Open With menu doesn't.</li>
+            <li>Scans can be cancelled. A junk list more than five minutes old is looked at again before cleaning. <span class="badge badge-new">New in 2.0</span></li>
+          </ul>
+        </section>
+
+        <section id="energy" aria-labelledby="energy-h">
+          <h2 id="energy-h">Energy cost</h2>
+          <ul>
+            <li>The HUD prices what the chip (CPU, GPU and Neural Engine) draws, at your electricity price: per hour right now, for 100 hours of play, and for this session.</li>
+            <li><strong>Set your price</strong> in <strong>Settings → Energy cost</strong>: pick your country, then your city, and the area's average household price, currency and place fill in. Type over any of them to use your own; <strong>Use the average</strong> puts the average back. Until you set it, RedLine uses 0.31 € per kWh.</li>
+            <li><strong>Energy history,</strong> on the Live page: the whole Mac and the chip, hour by hour, in a month chart. It counts only while RedLine runs and keeps 400 days, on this Mac only. Costs there use your current price.</li>
+          </ul>
+        </section>
+
+        <section id="account" aria-labelledby="account-h">
+          <h2 id="account-h">Your account</h2>
+          <ul>
+            <li><strong>Guest or account.</strong> Guest works fully. An account needs your email, a password of at least 8 characters, and a 6-digit code RedLine's account server emails you. Signing in asks for your password, then a new code.</li>
+            <li><strong>Your profile:</strong> a name of up to 40 characters and a picture, on the Account page. Signed in, they're kept with your account and follow you to your other Macs; as a guest, they stay on this Mac. You can link an email to a guest profile later.</li>
+            <li><strong>Forgot your password?</strong> On the sign-in form, choose Forgot your password?: you get a code by email, then set a new password.</li>
+            <li><strong>Change Password…</strong> on the Account page: your current password, then the new one twice. <span class="badge badge-new">New in 2.0</span></li>
+            <li><strong>Sign Out</strong> ends this Mac's session only. RedLine keeps the session in your keychain and never stores your password on the Mac.</li>
+          </ul>
+          <h3 id="delete-account">Deleting an account <span class="badge badge-na">Not available yet</span></h3>
+          <p>Delete Account… is on the Account page, but deleting isn't available yet: its server part hasn't been switched on, so RedLine says deleting isn't available yet and changes nothing. Signing out or removing the app doesn't delete the account either. For questions about your account, write to <a href="mailto:owiowi332000@gmail.com">owiowi332000@gmail.com</a>. What an account keeps is on the <a href="../privacy/#account">privacy page</a>.</p>
+        </section>
+
+        <section id="updates" aria-labelledby="updates-h">
+          <h2 id="updates-h">Updates</h2>
+          <ul>
+            <li>RedLine 1.2 and later look for a new version when they open and every 12 hours, and offer it with what's new: <strong>Update Now</strong>, <strong>Skip This Version</strong> or <strong>Later</strong>.</li>
+            <li>Update Now downloads it from GitHub, checks its SHA-256, the app's identity, its version and its signature, puts it in place and reopens. You can cancel the download. <span class="badge badge-new">New in 2.0</span></li>
+            <li>Turn the automatic check on or off in <strong>Settings → Updates → Check automatically</strong>. <strong>Check for Updates…</strong> is in the app menu and the menu bar's menu.</li>
+            <li>Coming from 1.0 or 1.1, install the new version by hand once: <a href="../download/#upgrade">how</a>.</li>
+          </ul>
+        </section>
+
+        <section id="language" aria-labelledby="language-h">
+          <h2 id="language-h">Language</h2>
+          <p>RedLine speaks English, French, Spanish and German. <strong>Settings → Language</strong>: Same as macOS (the order in System Settings → General → Language &amp; Region), or one of the four. A change offers <strong>Restart RedLine</strong>. This website is in English.</p>
+        </section>
+
+        <section id="diagnostics" aria-labelledby="diagnostics-h">
+          <h2 id="diagnostics-h">Copy Diagnostics <span class="badge badge-new">New in 2.0</span></h2>
+          <p><strong>Settings → Help → Copy Diagnostics</strong> copies a short report to paste into a bug report: your Mac and macOS, RedLine's version and settings, the readings now, and the last problems RedLine noted. Nothing personal goes in: no email address, no names, no file paths. It's in English, so anyone can read it. It goes to the clipboard only; RedLine sends nothing.</p>
+          <figure class="pg-shot">
+            <div class="pg-shot-frame">
+              <img src="../assets/screens/mac-settings-help@1x.jpg" srcset="../assets/screens/mac-settings-help@1x.jpg 1x, ../assets/screens/mac-settings-help@2x.jpg 2x" width="560" height="105" loading="lazy" decoding="async" alt="Settings, Help: Copy diagnostics, a short report for a bug report, with the Copy Diagnostics button">
+            </div>
+            <figcaption>Settings → Help.</figcaption>
+          </figure>
+        </section>
+
+        <section id="troubleshooting" aria-labelledby="troubleshooting-h">
+          <h2 id="troubleshooting-h">Troubleshooting</h2>
+          <div class="pg-qa">
+            <details id="ts-open">
+              <summary>macOS says it can't check RedLine</summary>
+              <div class="pg-qa-a"><p>RedLine is signed without an Apple Developer ID, so macOS can't check it with Apple. Open <strong>System Settings → Privacy &amp; Security</strong> and click <strong>Open Anyway</strong>, once. To be sure your copy is the published one, <a href="../download/#check">check its SHA-256</a>.</p></div>
+            </details>
+            <details id="ts-hud">
+              <summary>The HUD doesn't show</summary>
+              <div class="pg-qa-a">
+                <ul>
+                  <li>Is it on? Press <kbd>⇧⌘H</kbd>, or choose Show HUD in the menu bar's menu.</li>
+                  <li>Is Where it shows set to one app? Then the HUD shows only while that app is in front, not while RedLine's own window is.</li>
+                  <li>It hides while the screen is locked or the screen saver runs.</li>
+                  <li>With more than one screen, check the HUD page's Display. A chosen screen that isn't connected falls back to the automatic one.</li>
+                </ul>
+              </div>
+            </details>
+            <details id="ts-fps">
+              <summary>The frame rate is low on the desktop</summary>
+              <div class="pg-qa-a"><p>That's expected: macOS only draws when something changes, and RedLine counts what macOS draws. In a game or a video, it climbs.</p></div>
+            </details>
+            <details id="ts-dash">
+              <summary>A reading shows "—"</summary>
+              <div class="pg-qa-a"><p>The Mac doesn't report that reading, so RedLine doesn't guess. The Neural Engine's power shows "—" for the first few minutes after launch. A MacBook Air has no fans, so there are no fan speeds.</p></div>
+            </details>
+            <details id="ts-fans">
+              <summary>Fan speeds don't change</summary>
+              <div class="pg-qa-a"><p>Manual speeds need your Mac's password, once each time RedLine opens: answer macOS's dialog. When RedLine quits, the fans go back to automatic. On a Mac with M1 to M4, fan control hasn't been tested yet: if speeds don't hold, tell us on <a href="https://discord.gg/5ampB8UPJC" rel="noopener">Discord</a>, with Copy Diagnostics.</p></div>
+            </details>
+            <details id="ts-shortcuts">
+              <summary>A shortcut in every app does nothing</summary>
+              <div class="pg-qa-a"><p>Turn on <strong>Settings → Shortcuts → Shortcuts in every app</strong>; they start off. Combinations macOS itself uses are left alone, and a game may also use the same keys.</p></div>
+            </details>
+            <details id="ts-update">
+              <summary>An update couldn't install itself</summary>
+              <div class="pg-qa-a"><p>If RedLine can't replace itself where it is, it opens the new version's disk image for you: drag RedLine into Applications. You can also <a href="../download/#mac">download it here</a>.</p></div>
+            </details>
+            <details id="ts-bench">
+              <summary>Benchmark scores are lower than expected</summary>
+              <div class="pg-qa-a"><p>Plug in, close games and busy apps, and turn off Low Power Mode, then run again. Conditions alone move a run a few percent, and RedLine's tests can differ from Geekbench's by a few percent.</p></div>
+            </details>
+            <details id="ts-macos">
+              <summary>Which macOS versions does it run on?</summary>
+              <div class="pg-qa-a"><p>RedLine needs macOS 14 or later. So far it has been run on macOS 27; if something looks wrong on an older version, tell us on <a href="https://discord.gg/5ampB8UPJC" rel="noopener">Discord</a>.</p></div>
+            </details>
+            <details id="ts-code">
+              <summary>No sign-in code arrives</summary>
+              <div class="pg-qa-a"><p>Check your spam folder. The account server sends one code a minute to each address, so <strong>Send a new code</strong> counts down before you can ask again.</p></div>
+            </details>
+            <details id="ts-delete">
+              <summary>Delete Account says it isn't available yet</summary>
+              <div class="pg-qa-a"><p>That's right: deleting isn't available yet, and nothing was changed. See <a href="#delete-account">Deleting an account</a>.</p></div>
+            </details>
+          </div>
+        </section>
+
+        <section id="faq" aria-labelledby="faq-h">
+          <h2 id="faq-h">FAQ</h2>
+          <div class="pg-qa">
+            <details id="faq-free">
+              <summary>Is RedLine free?</summary>
+              <div class="pg-qa-a"><p>Yes, with no ads. Donations are optional.</p></div>
+            </details>
+            <details id="faq-account">
+              <summary>Do I need an account?</summary>
+              <div class="pg-qa-a"><p>No. Guest works fully. An account adds a name and picture that follow you to your other Macs.</p></div>
+            </details>
+            <details id="faq-games">
+              <summary>Does RedLine slow my games down?</summary>
+              <div class="pg-qa-a"><p>It uses a little CPU: version 1.x measured about 11% of one core on a MacBook Air M4, with only the HUD showing and the window closed, and 2.0 is lighter where the <a href="../changelog/#v2-0-0">release notes</a> say. How much it changes a game's frame rate hasn't been measured yet.</p></div>
+            </details>
+            <details id="faq-fullscreen">
+              <summary>Does the HUD show over fullscreen games?</summary>
+              <div class="pg-qa-a"><p>Yes: over fullscreen Spaces, borderless fullscreen windows and games that take over the display. Only the pointer sits higher.</p></div>
+            </details>
+            <details id="faq-macs">
+              <summary>Which Macs does it run on?</summary>
+              <div class="pg-qa-a"><p>Macs with Apple silicon and macOS 14 or later. Intel Macs aren't supported.</p></div>
+            </details>
+            <details id="faq-windows">
+              <summary>Is there a Windows version?</summary>
+              <div class="pg-qa-a"><p>It's planned, with no date and no download yet. <a href="../download/#windows">What's planned</a>.</p></div>
+            </details>
+            <details id="faq-safe">
+              <summary>Is it safe?</summary>
+              <div class="pg-qa-a">
+                <ul>
+                  <li>macOS asks you to allow it once (Open Anyway), because it's signed without an Apple Developer ID. You can check your download's SHA-256.</li>
+                  <li>Updates come from GitHub and are checked before they're installed: SHA-256, the app's identity, version and signature.</li>
+                  <li>Clean asks before it removes anything, and never removes your keychains, cloud folders, Mail, Messages, contacts, media libraries, device backups or hidden folders.</li>
+                  <li>The fan helper checks that it's starting RedLine's own code, and runs only while RedLine is open.</li>
+                </ul>
+              </div>
+            </details>
+            <details id="faq-send">
+              <summary>What does RedLine send, and where?</summary>
+              <div class="pg-qa-a"><p>Update checks go to GitHub; an account's email, name and picture go to its account server. Nothing about what you play or measure is sent, and there are no analytics. Everything is on the <a href="../privacy/">privacy page</a>.</p></div>
+            </details>
+            <details id="faq-menubar">
+              <summary>Can I see readings without the HUD?</summary>
+              <div class="pg-qa-a"><p>Yes: in the menu bar (Settings → Menu bar), new in 2.0, and on the window's Live page.</p></div>
+            </details>
+            <details id="faq-fans">
+              <summary>Can RedLine control my fans?</summary>
+              <div class="pg-qa-a"><p>On Macs with fans, yes: manual speeds and the Quiet, Half and Full presets, after your password once per session. <a href="#fans">More about fans</a>.</p></div>
+            </details>
+            <details id="faq-delete">
+              <summary>How do I delete my account?</summary>
+              <div class="pg-qa-a"><p>Not yet. Delete Account… is on the Account page, but deleting isn't available yet, and RedLine says so and changes nothing. <a href="#delete-account">What you can do meanwhile</a>.</p></div>
+            </details>
+            <details id="faq-uninstall">
+              <summary>How do I uninstall RedLine?</summary>
+              <div class="pg-qa-a"><p>Sign out, turn off Open at login, quit completely, and drag it to the Trash. <a href="../download/#uninstall">The steps, and where its files are</a>.</p></div>
+            </details>
+            <details id="faq-runs">
+              <summary>Where are my benchmark runs kept?</summary>
+              <div class="pg-qa-a"><p>On this Mac only, in RedLine's folder in <code>~/Library/Application Support</code>. Right-click a run on the Benchmarks page to delete it.</p></div>
+            </details>
+            <details id="faq-password">
+              <summary>Why does RedLine ask for my password?</summary>
+              <div class="pg-qa-a"><p>Only for things macOS reserves for an administrator: setting fan speeds (once each time RedLine opens), some maintenance tasks, and removing an app the App Store installed. The password goes into macOS's own dialog; RedLine never stores it.</p></div>
+            </details>
+          </div>
+        </section>
+
+        <section id="support" aria-labelledby="support-h">
+          <h2 id="support-h">Support</h2>
+          <ul>
+            <li><strong>Discord:</strong> <a href="https://discord.gg/5ampB8UPJC" rel="noopener">join RedLine's server</a>. Ask in the help channel, report bugs in bug-reports, suggest ideas in improvements, and see each new version in updates.</li>
+            <li><strong>Email:</strong> <a href="mailto:owiowi332000@gmail.com">owiowi332000@gmail.com</a>.</li>
+          </ul>
+          <p>In a bug report, paste <strong>Copy Diagnostics</strong> (Settings → Help), or say which Mac you have, your macOS and RedLine versions, what you did and what happened.</p>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- footer:start -->
+<footer class="footer section-dark">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <img src="../assets/logo-icon.svg" alt="" width="28" height="28">
+      <span>RedLine</span>
+      <p class="footer-tag">A free performance HUD for Macs with Apple silicon.</p>
+    </div>
+    <nav class="footer-col" aria-label="Product">
+      <h2 class="footer-h">Product</h2>
+      <a href="../features/">Features</a>
+      <a href="../download/">Download</a>
+      <a href="../changelog/">What's new</a>
+      <a href="../docs/">Docs</a>
+    </nav>
+    <nav class="footer-col" aria-label="Help">
+      <h2 class="footer-h">Help</h2>
+      <a href="../docs/#support">Support</a>
+      <a href="../docs/#faq">FAQ</a>
+      <a href="../docs/#troubleshooting">Troubleshooting</a>
+      <a href="https://discord.gg/5ampB8UPJC" rel="noopener">Discord</a>
+    </nav>
+    <nav class="footer-col" aria-label="Project">
+      <h2 class="footer-h">Project</h2>
+      <a href="../#maker">About</a>
+      <a href="../#donate">Donate</a>
+      <a href="../privacy/">Privacy</a>
+      <a href="https://github.com/OwenFasal/redline/releases" rel="noopener">All releases</a>
+    </nav>
+    <p class="footer-copy">&copy; <span id="year">2026</span> RedLine &middot; Designed and built by Owen Fasal in Spain.</p>
+    <p class="footer-legal">Apple, Mac and macOS are trademarks of Apple Inc., registered in the U.S. and other countries and regions. Windows is a trademark of the Microsoft group of companies. RedLine is not affiliated with Apple or Microsoft.</p>
+  </div>
+</footer>
+<!-- footer:end -->
+
+<script src="../js/config.js?v=20261211"></script>
+<script src="../js/main.js?v=20261211"></script>
+<script src="../js/pages.js?v=20261211"></script>
+</body>
+</html>

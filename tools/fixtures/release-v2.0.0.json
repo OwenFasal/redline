@@ -1,0 +1,26 @@
+{
+  "tag_name": "v2.0.0",
+  "name": "RedLine 2.0",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-11T13:47:01Z",
+  "html_url": "https://github.com/OwenFasal/redline/releases/tag/v2.0.0",
+  "assets": [
+    {
+      "name": "Redline.dmg",
+      "size": 3647165,
+      "digest": "sha256:f85ea68edcfabac88ce344186504df42fb3e2408a1fa036763ec2f9d1fd068e8",
+      "state": "uploaded",
+      "content_type": "application/x-apple-diskimage",
+      "browser_download_url": "https://github.com/OwenFasal/redline/releases/download/v2.0.0/Redline.dmg"
+    },
+    {
+      "name": "SHA256SUMS",
+      "size": 78,
+      "digest": "sha256:f3a4969a3c20684079bd96f3e5cf36c547f3cb9823e7b88e12da74b916d4da75",
+      "state": "uploaded",
+      "content_type": "application/octet-stream",
+      "browser_download_url": "https://github.com/OwenFasal/redline/releases/download/v2.0.0/SHA256SUMS"
+    }
+  ]
+}

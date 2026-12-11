@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="680" height="340" viewBox="14 32 68 34">
-  <title>Redline glyph, white, for dark backgrounds</title>
+  <title>RedLine glyph, white, for dark backgrounds</title>
   <mask id="cut">
     <rect x="0" y="0" width="96" height="96" fill="#fff"/>
     <line x1="48" y1="66" x2="74" y2="42" stroke="#000" stroke-width="4" stroke-linecap="round"/>
