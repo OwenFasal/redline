@@ -7,7 +7,7 @@
   links      every link, image, stylesheet and script resolves, #anchors included
   origins    the pages load nothing from outside but Google Fonts (links to other sites are listed)
   wording    "RedLine" everywhere visible, no installer names, no test links, no placeholders
-  delete     Delete Account is always said to be not available yet
+  delete     no page says Delete Account isn't available (it works since 2026-12-11)
   download   every disk-image link is exactly the Mac download URL
   images     alt text, width and height, files that exist, at their real shape
   head       title, description, canonical, og: and twitter: tags (404: noindex)
@@ -191,12 +191,23 @@ def check_wording():
         ok("wording", "RedLine everywhere visible; no installer names, Windows test claims, Stripe links or placeholders")
 
 
-DELETE_RX = re.compile(r"Delete Account|delet(e|es|ing) (your|an|the|their) account|account deletion|Deleting an account", re.I)
-NOT_YET_RX = re.compile(r"(isn't|is not|not) (yet )?available( yet)?|Not available yet|isn't deployed|hasn't been switched on", re.I)
+DELETE_RX = re.compile(r"Delete Account|delet(e|es|ing) (your|my|an|the|their) account|account deletion|Deleting an account", re.I)
+# "Not available yet" and its kin: needs "yet" or deploy wording, so a true "isn't available while offline" passes.
+SAID_UNAVAILABLE_RX = re.compile(
+    r"\b(isn't|is not|aren't|are not|not) (yet available|available yet)\b|(^|[.!?:]\s+)not yet\b[.,:;!]"
+    r"|\b(isn't|is not|not|hasn't been|has not been) (yet )?(deployed|switched on)\b|\bcoming soon\b"
+    r"|\b(doesn't|does not) \w+ yet\b", re.I)
+UNAVAILABLE_BADGES = {"badge-na", "badge-planned"}
+
+
+def said_unavailable(node):
+    if SAID_UNAVAILABLE_RX.search(node.text()):
+        return True
+    return any(UNAVAILABLE_BADGES & set(d.classes()) for d in [node, *node.iter()])
 
 
 def check_delete():
-    n_found = 0
+    n_found = bad = 0
     for rel in PAGES:
         root = parse(rel)
         for n in root.iter():
@@ -207,17 +218,19 @@ def check_delete():
                     c.text() for c in n.children if not isinstance(c, str) and c.tag in ("strong", "b", "em", "span", "code"))):
                 continue
             n_found += 1
-            # The block itself, its parent block, or its heading's section says it isn't available yet.
-            scope = [n, n.parent] + ([n.parent.parent] if n.parent and n.parent.parent else [])
-            sib = None
-            if n.parent:
+            # The delete-account function is deployed (2026-12-11), so deleting is never "not available yet".
+            # A heading's or a FAQ question's answer is the next block, so that is read too.
+            scope = [n]
+            if n.tag in ("h1", "h2", "h3", "h4", "h5", "h6", "summary") and n.parent:
                 kids = [c for c in n.parent.children if not isinstance(c, str)]
                 i = kids.index(n)
-                sib = kids[i + 1] if i + 1 < len(kids) else None
-            texts = [s.text() for s in scope if s is not None] + ([sib.text()] if sib is not None else [])
-            if not any(NOT_YET_RX.search(x) for x in texts):
-                fail("delete", f"{rel}:{n.line} <{n.tag}>: account deletion without 'not available yet': {t[:120]!r}", rel)
-    ok("delete", f"{n_found} mentions of deleting an account checked")
+                if i + 1 < len(kids):
+                    scope.append(kids[i + 1])
+            if any(said_unavailable(s) for s in scope):
+                bad += 1
+                fail("delete", f"{rel}:{n.line} <{n.tag}>: account deletion said to be unavailable: {t[:120]!r}", rel)
+    if not bad:
+        ok("delete", f"{n_found} mentions of deleting an account checked")
 
 
 def check_download():

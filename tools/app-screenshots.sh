@@ -22,7 +22,7 @@
 # The crops below are for 2.0.0's layout; a later release may move things, so check each output by eye.
 #
 # Never used, on purpose: the update window shots (a made-up release), the account profile (a made-up name),
-# Delete Account (it isn't available yet), the made-up fans and benchmark demos, the horizontal HUD page shot
+# Delete Account (the pages describe it in words), the made-up fans and benchmark demos, the horizontal HUD page shot
 # (it names the app in front), the Detailed HUD renders (same), Clean's Apps and Memory parts (real app names).
 set -euo pipefail
 

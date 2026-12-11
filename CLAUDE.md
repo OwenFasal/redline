@@ -41,9 +41,12 @@ where it left off. `README.md` is the version for Owen: the files, previewing, p
 - **Windows is Planned**: no download link, no installer name, no date, and never "in development", "coming soon",
   "beta" or "early access". Never say anything ran or was tested on Windows. Its planned points appear only under
   "Planned · Plans can change".
-- **Delete Account** is in 2.0, but deleting isn't available yet: its server function isn't deployed, and the app
-  says so and changes nothing. Never present deleting as working; questions go to the contact email. When Owen
-  deploys the function, check the app's behaviour before changing the site (docs, privacy, features).
+- **Delete Account** works since 2026-12-11: the `delete-account` function was deployed at 20:28 CET, after 2.0.0
+  shipped, and 2.0.0 uses it with no update. Describe it as the app does: Account page → Delete Account…, the
+  password again, the account with its email, name and picture deleted for good, then a guest with settings and
+  history kept. Never call it "not available yet" (`check_site.py`'s delete check). The pages' text was checked
+  against the app's code and the function's answers. No account had been deleted through it when it went up: Owen
+  chose to update the site first, and T-MAC-45 (a real deletion with a test account) is still to run.
 - **No invented numbers.** Every figure has a source: the app's `CLAUDE.md`, the release notes, GitHub's release
   data, or the benchmark reference data with attribution (Geekbench 7 averages from the Geekbench Browser;
   "Geekbench is a trademark of Primate Labs Inc."). The live HUD demo is labelled **Simulated readings**; a
@@ -286,8 +289,8 @@ JavaScript: 96 runs. Re-measure after any change to layout, motion or loading.
   link until it exists.
 - [ ] **Developer ID**: sign and notarize (about 99 € a year, Owen signs up), so the first launch needs no Open
   Anyway; then change `download/#install`, the docs and the FAQ.
-- [ ] **Delete Account**: when Owen deploys the `delete-account` function, check the app, then update the docs,
-  privacy and features pages (and decide on the email route meanwhile: open question 3 in the plan).
+- [x] **Delete Account**: the function was deployed on 2026-12-11; Features, Docs, Privacy and Download describe it
+  as working since that evening.
 - [ ] **Privacy page**: a draft of facts for Owen's review.
 - [ ] Optional: a Vertical/Horizontal toggle in Home's Modes stage (`hud.js` is ready for it); Safari, Firefox and
   real phones; submitting `sitemap.xml` in Search Console (Owen's call).

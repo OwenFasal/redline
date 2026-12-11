@@ -140,7 +140,8 @@
           <li><strong>Your picture</strong> is redrawn as a small 256-pixel JPEG before it's uploaded, without the original's camera details or location. It's stored publicly: anyone with its address can see it, and the address contains your account's id. Nothing in RedLine shows other people's pictures.</li>
           <li><strong>On your Mac,</strong> the session (tokens and email, never the password) is kept in your keychain, and a copy of your name and picture in RedLine's folder.</li>
           <li><strong>How long:</strong> until the account is deleted. Unused accounts aren't removed automatically.</li>
-          <li><strong>Deleting your account</strong> <span class="badge badge-na">Not available yet</span> Delete Account… is on the Account page, but its server part hasn't been switched on, so RedLine says deleting isn't available yet and changes nothing. For questions about your account, write to <a href="mailto:owiowi332000@gmail.com">owiowi332000@gmail.com</a>.</li>
+          <li><strong>Deleting your account:</strong> Delete Account… on the Account page asks for your password, then deletes the account on the account server for good, with your email, password, name and picture. Its sessions go with it: other Macs signed in to it are signed out the next time RedLine there renews its sign-in, usually when it next opens. For questions about your account, write to <a href="mailto:owiowi332000@gmail.com">owiowi332000@gmail.com</a>.</li>
+          <li><strong>What stays on your Macs:</strong> once RedLine has confirmed the account is gone, it removes the account's copy of your name and picture from that Mac. Other Macs keep theirs in RedLine's folder. A name and picture you set as a guest before linking your email stay with the guest; change or remove them on the Account page. macOS's network cache isn't cleared either (<a href="#on-your-mac">On your Mac</a>). <a href="../download/#uninstall">Uninstall</a> lists the folders to remove.</li>
         </ul>
       </section>
 
@@ -151,7 +152,7 @@
           <li><strong>Never touched:</strong> RedLine doesn't capture your screen or read window titles or keystrokes, doesn't use your location, camera, microphone, contacts, calendars or Photos library, and reads no serial number or computer name. To keep the HUD inside a game's window, it reads only that window's position and size, never its title or contents. The only lasting ID it keeps is the screen you pick for the HUD, saved in its settings on this Mac. Copy Diagnostics looks up your user names only to take them out of its report.</li>
           <li><strong>Shortcuts in every app</strong> receive only RedLine's own key combinations, and need no permission.</li>
           <li><strong>Administrator tasks:</strong> fan speeds and some maintenance tasks run as administrator only after you type your password into macOS's own dialog. RedLine never sees the password, nothing is installed, and the fan helper makes no network calls and runs only while RedLine is open.</li>
-          <li><strong>macOS's network cache:</strong> macOS keeps one for RedLine, in <code>~/Library/Caches/devplaceholder.U6V4HZ4H.RedLine</code>. It can hold copies of the account server's answers, your email and session tokens among them. Signing out doesn't clear it; deleting that folder with RedLine quit does.</li>
+          <li><strong>macOS's network cache:</strong> macOS keeps one for RedLine, in <code>~/Library/Caches/devplaceholder.U6V4HZ4H.RedLine</code>. It can hold copies of the account server's answers, your email, session tokens and picture among them. Signing out or deleting the account doesn't clear it; deleting that folder with RedLine quit does.</li>
         </ul>
         <p>To remove RedLine and what it keeps, follow <a href="../download/#uninstall">Uninstall</a>.</p>
       </section>
@@ -168,7 +169,7 @@
           <li>Turn off <strong>Settings → Updates → Check automatically</strong>; check by hand when you like.</li>
           <li>Change or remove your name and picture on the <strong>Account</strong> page. If removing a picture fails, the old one can stay at its address: write to us to have it taken down.</li>
           <li><strong>Sign Out</strong> ends the session on this Mac.</li>
-          <li>Delete your account: <span class="badge badge-na">Not available yet</span> see above.</li>
+          <li><strong>Delete Account…</strong> on the Account page deletes your account: see <a href="#account">above</a>.</li>
           <li>Remove what RedLine keeps on your Mac: <a href="../download/#uninstall">the steps</a>.</li>
         </ul>
       </section>
