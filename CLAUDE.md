@@ -29,8 +29,8 @@ where it left off. `README.md` is the version for Owen: the files, previewing, p
     - Gauge: path `M14 66 A34 34 0 0 1 82 66 Z`, fill `#fafafa`.
     - Needle: line from 48,66 to 74,42, stroke 4.
   - `logo-glyph-white.svg` (viewBox `14 32 68 34`) is the gauge alone; Home uses it for three small icons.
-- **Fonts**: Inter 200–500, and Cormorant Garamond italic for one accent word per headline (`<em>`). Both come from
-  Google Fonts. `styles.css` defines metric-matched local fallbacks ("Inter Fallback" = Arial at 104%, "Cormorant
+- **Fonts**: Inter 200–500, and Cormorant Garamond italic for one accent word per headline (`<em>`). Both are served from
+  `assets/fonts` (Google Fonts' own woff2 files and subsets, with their OFL licences; since 2026-12-11). `styles.css` defines metric-matched local fallbacks ("Inter Fallback" = Arial at 104%, "Cormorant
   Fallback" = Georgia italic at 78%), so the swap doesn't move text, and points the tokens' `--rl-font-sans` and
   `--rl-font-accent` at the same stacks, so `pages.css` and `hud.css` get the fallbacks too.
 - **Tone**: premium, calm and precise. Plain words, no hype.
@@ -61,7 +61,7 @@ where it left off. `README.md` is the version for Owen: the files, previewing, p
 
 ## Website rules
 - No build step and no libraries: plain HTML, CSS and JavaScript. No new third-party requests, CDNs or analytics;
-  the only outside requests are Google Fonts. The site never asks GitHub's API for anything: release facts are
+  nothing loads from outside, fonts included. The site never asks GitHub's API for anything: release facts are
   pasted in at release time (the roadmap's D11; a client-side look-up was tried and removed in 2.0).
 - Settings live in `js/config.js` (below).
 - Motion (one system for every page; measured at 4× CPU throttling, see "Measured"):
@@ -89,7 +89,7 @@ server:
 | `changelog/` | What's new | `#v2-0-0` (the release notes), `#planned`, `#history` (1.0–1.9, dates in UTC) |
 | `docs/` | Docs | `#start #hud #menu-bar #shortcuts #how-it-measures #fans #benchmarks #clean #energy #account #updates #language #diagnostics #troubleshooting #faq #support` |
 | `privacy/` | Privacy | The data map in plain words: `#website #app #account #on-your-mac #discord #choices #contact` (a draft for Owen's review) |
-| `404.html` | Not found | GitHub Pages serves it at any missing address; an inline script sets `<base href>` (`/redline/` on github.io, `/` elsewhere) before anything loads. Its CSS and JS are written by `document.write` after that (with a `<noscript>` copy of the CSS) and `sync_shared.py` makes its nav and footer images lazy, so the browser's look-ahead never fetches them from the missing address's folder (that gave 7 failed requests and console errors two folders down). `noindex`, no canonical. Without JavaScript a deep 404 shows unstyled |
+| `404.html` | Not found | GitHub Pages serves it at any missing address; an inline script sets `<base href>` (`/redline/` on github.io, `/` elsewhere) before anything loads. Its CSS and JS are written by `document.write` after that (with a `<noscript>` copy of the CSS) and `sync_shared.py` makes its nav and footer images lazy, so the browser's look-ahead never fetches them from the missing address's folder (that gave 7 failed requests and console errors two folders down). `noindex`, no canonical. Without JavaScript its `<noscript>` CSS is asked for at `/redline/css/`, so a deep 404 on github.io is styled (its images and links still point into the missing folder; locally, without JavaScript, it's unstyled) |
 
 - **Kept addresses**: Home's `#top`, `#modes`, `#features`, `#download`, `#donate`, `#faq`, `#maker`; Stripe's
   `?thanks=1#donate` (the thank-you toast); `assets/discord/*.png` at their paths (the Discord bot loads them from
@@ -99,7 +99,7 @@ server:
   copies them into every other page (prefix `./` → `../`, `aria-current="page"` on the page's own nav and menu
   links); `--check` reports any difference. Edit them in `index.html` only, then sync.
 - **The head** of every page: title, description, canonical and `og:*` (absolute URLs; the share image is
-  `assets/og/redline-og.png`, 1200 × 630), `twitter:card`, icons, the manifest, Google Fonts, then the site's CSS.
+  `assets/og/redline-og.png`, 1200 × 630), `twitter:card`, icons, the manifest, the preload of `assets/fonts/inter-latin.woff2`, then the site's CSS.
   Home and the download page also carry JSON-LD (`SoftwareApplication`, version 2.0.0).
 - **CSS**, in this order on every page: `css/tokens.css` (a byte-for-byte copy of the app's
   `Design/out/tokens.css`: never edit it, re-copy it), `css/styles.css` (shared: base, type, buttons, badges, nav,
@@ -113,7 +113,7 @@ server:
   focused link in view; the docs table of contents; the download page's card order; and tables wider than the
   screen, which become a focusable, named region only while they scroll sideways, so the keyboard can scroll them;
   today that's only the privacy map below 600 px: the shortcut tables let their keys wrap on phones and fit at 360).
-- **Cache busting**: every page asks for its CSS and JS with `?v=<date>` (now `?v=20261211`). Bump it on every page
+- **Cache busting**: every page asks for its CSS and JS with `?v=<date>` (now `?v=20261211b`). Bump it on every page
   at each publish of the site (one search and replace); `tools/check_site.py` fails if pages disagree.
 
 ### The motion system
@@ -242,8 +242,8 @@ Every page (and a missing address two folders down, served as GitHub Pages does)
 390 × 844 (3×, an iPhone's user agent) and 360 × 780 (3×, Android's), each normal, with Reduce Motion and without
 JavaScript: 96 runs. Re-measure after any change to layout, motion or loading.
 - **Console and network**: 0 errors, 0 failed requests (a missing address shows only its own 404 status; without
-  JavaScript, one two folders down can't find the CSS and shows unstyled, as planned). No sideways overflow. The
-  only third-party requests are Google Fonts. Crawler: every local link, asset and #anchor answers.
+  JavaScript, one two folders down on github.io gets its CSS from `/redline/css/`). No sideways overflow. No
+  third-party requests. Crawler: every local link, asset and #anchor answers.
 - **LCP** 32–96 ms (budget 600); cold cache 64–188 ms; 4× CPU slowdown 140–184 ms (budget 1,000). **CLS** 0.000
   in every run (cold: ≤ 0.002). No long tasks at load.
 - **Weight** (cold; text gzipped as Pages serves it; fonts apart, 70 KB from Google): first load Home 98 KB at
@@ -283,8 +283,10 @@ JavaScript: 96 runs. Re-measure after any change to layout, motion or loading.
   "customers choose what to pay" link for 1–10,000 € with the button label "Donate"), each redirecting to
   `https://owenfasal.github.io/redline/?thanks=1#donate`. Put them in `js/config.js` in place of the test links, then
   set `provider: "stripe"`. Owen creates them; Claude never touches Stripe.
-- [ ] **Self-hosted fonts**: Inter and Cormorant Garamond still come from Google Fonts (visitors' IP addresses go to
-  Google; the privacy page says so). Self-hosting needs a font subsetting tool Owen hasn't approved.
+- [x] **Self-hosted fonts** (2026-12-11): Google Fonts' own woff2 files in `assets/fonts` (12: Inter, one variable file
+  per script for 200–500, and Cormorant Garamond italic), with the same unicode ranges, so nothing renders differently
+  and no subsetting tool was needed. The privacy page's Google Fonts row is gone. `tools/og/og.html` (the share-image
+  renderer, not a page) still loads Google Fonts.
 - [ ] **Legal notice**: an aviso legal with Owen's details (and Terms), with a gestor (the roadmap's N6). No Terms
   link until it exists.
 - [ ] **Developer ID**: sign and notarize (about 99 € a year, Owen signs up), so the first launch needs no Open

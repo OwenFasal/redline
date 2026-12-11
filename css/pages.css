@@ -274,7 +274,7 @@ html.lite .pg-subnav { background: rgba(10, 10, 10, .97); -webkit-backdrop-filte
 }
 [data-rl-theme="light"] .pg-shot-frame { border-color: #d9d9d5; box-shadow: 0 28px 70px -36px rgba(0, 0, 0, .5); }
 .pg-shot-frame img { display: block; width: 100%; height: auto; }
-.pg-shot-dialog { max-width: 440px; margin-inline: auto; border-radius: 24px; }
+.pg-shot-dialog { max-width: 416px; margin-inline: auto; border-radius: 24px; }
 .pg-shot-narrow { max-width: 310px; margin-inline: auto; }
 .pg-shot-bare { border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
 .pg-shot-glow::before {          /* a soft static light behind a picture */

@@ -44,7 +44,7 @@ redline-website/
 └── tools/                Checks and helpers (Python, nothing to install). See below
 ```
 
-The only outside requests are Google Fonts. No analytics, no cookies, nothing stored in the browser.
+The site loads nothing from other sites: even its two fonts are served from here. No analytics, no cookies, nothing stored in the browser.
 
 ## Motion and performance
 

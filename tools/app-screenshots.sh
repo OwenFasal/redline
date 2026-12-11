@@ -108,8 +108,10 @@ jpeg mac-settings-energy   $RAW/ui/9-settings.png                 534,320,1756,7
 jpeg mac-settings-menu-bar $RAW/ui/27-settings-tall.png           535,1385,1756,420    1120
 jpeg mac-settings-shortcuts $RAW/ui/27-settings-tall.png          535,2517,1756,1030   1120
 jpeg mac-settings-help     $RAW/ui/27-settings-tall.png           535,3537,1756,330    1120
-# Change Password, the dialog only (the page behind shows Delete Account and a snapshot-only sidebar).
-jpeg mac-account-password  $RAW/ui/29-account-change-password.png 740,214,880,1172     880
+# Change Password, the dialog only (the page behind shows Delete Account and a snapshot-only sidebar). Cropped 12 pt
+# inside the dialog: its corners are continuous (24 pt), so a crop at its edge showed the page behind in the corner
+# the frame's round corner didn't cover. The frame draws the outline instead.
+jpeg mac-account-password  $RAW/ui/29-account-change-password.png 764,238,832,1124     832
 # The real HUD, rendered by the app at 100% opacity.
 png2x hud-balanced         $RAW/hud/balanced.png                  56,56,708,1608
 png2x hud-fps              $RAW/hud/fps.png                       56,56,668,132

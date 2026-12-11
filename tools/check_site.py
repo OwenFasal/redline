@@ -5,7 +5,7 @@
 
   shared     the nav and footer are the same on every page (tools/sync_shared.py --check)
   links      every link, image, stylesheet and script resolves, #anchors included
-  origins    the pages load nothing from outside but Google Fonts (links to other sites are listed)
+  origins    the pages load nothing from outside, fonts included (links to other sites are listed)
   wording    "RedLine" everywhere visible, no installer names, no test links, no placeholders
   delete     no page says Delete Account isn't available (it works since 2026-12-11)
   download   every disk-image link is exactly the Mac download URL
@@ -30,7 +30,7 @@ from urllib.parse import urlsplit, unquote
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sitecheck import ROOT, SITE, DMG, PAGES, BLOCKS, parse, image_size, load_release, release_value  # noqa: E402
 
-RESOURCE_HOSTS = {"fonts.googleapis.com", "fonts.gstatic.com"}
+RESOURCE_HOSTS: set[str] = set()   # none: the fonts are served from assets/fonts since 2026-12-11
 CONTAINERS = {"section", "article", "aside", "details", "header", "footer", "main", "figure", "tr", "li", "dl"}
 
 results = []
@@ -60,7 +60,8 @@ def resolve(rel, href):
     if path == "":
         target = rel
     else:
-        target = os.path.normpath(os.path.join(base, path)) if not path.startswith("/") else path.lstrip("/")
+        # "/redline/…" is the site root on github.io (404.html's <noscript> CSS uses it, for missing addresses at any depth)
+        target = os.path.normpath(os.path.join(base, path)) if not path.startswith("/") else path.lstrip("/").removeprefix("redline/")
         if href.split("#")[0].split("?")[0].endswith("/") or os.path.isdir(os.path.join(ROOT, target)):
             target = os.path.join(target, "index.html")
     return target, parts.fragment

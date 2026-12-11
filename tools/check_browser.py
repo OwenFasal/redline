@@ -15,7 +15,7 @@ and 390: LCP, the idle frame rate, and requestAnimationFrame frame times while s
 a gesture (1,500 px/s) and once by script (24 px a frame), with the share of frames over 16.7 ms (one 60 Hz
 frame), 17.5 ms (past timer jitter) and 33.4 ms (a dropped frame). Run it on an otherwise idle Mac: a game or
 a build running beside it slows every page. --extra adds the download page as seen by a Windows PC. Any request to
-another site but Google Fonts shows in the summary's origins. Results: <out>/result.json, and a summary on stdout.
+another site shows in the summary's origins. Results: <out>/result.json, and a summary on stdout.
 Chrome runs headless with a throwaway profile in <out>/chrome-profile, and is stopped at the end.
 """
 import argparse
